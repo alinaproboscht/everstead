@@ -1,7 +1,7 @@
 {
-  "build": 2026111284,
+  "build": 2026111285,
   "file": "everstead.html",
-  "notes": "Update 84: Jeder Bewohner sieht anders aus – eigene Haut-, Haar- und Kleiderfarben je Person und Beruf, leicht unterschiedliche Statur",
+  "notes": "Update 85: Bewohner stehen in der Originalhaltung der Figuren; saubere Beine im Stand; Bart, Haare und Kleidung sauber getrennt umgefärbt",
   "models": [
     {
       "file": "m_badehaus.json",
@@ -150,8 +150,8 @@
     },
     {
       "file": "m_pfrau.json",
-      "size": 2334973,
-      "sha": "4799248aae31"
+      "size": 2133125,
+      "sha": "9d4c52a3a67f"
     },
     {
       "file": "m_picknick.json",
@@ -160,18 +160,18 @@
     },
     {
       "file": "m_pjunge.json",
-      "size": 2141625,
-      "sha": "2a26b585496e"
+      "size": 2077148,
+      "sha": "ddebb480e458"
     },
     {
       "file": "m_pmaedchen.json",
-      "size": 1391766,
-      "sha": "cc8a362619c0"
+      "size": 1344032,
+      "sha": "095e2d379b88"
     },
     {
       "file": "m_pmann.json",
-      "size": 2026323,
-      "sha": "f44ff47d174e"
+      "size": 1965205,
+      "sha": "c72926831bf7"
     },
     {
       "file": "m_rathaus.json",
