@@ -1,7 +1,7 @@
 {
-  "build": 20261217105,
+  "build": 20261217106,
   "file": "everstead.html",
-  "notes": "Stadttor als neues Bauwerk mit 3D-Modell",
+  "notes": "Realistische Gebäudegrößen (Rathaus, Schule, Kirche, Musikhaus 2×2), Inseln mit festem Boden, Strand- und Ufergebäude fügen sich ins Wasser ein",
   "models": [
     {
       "file": "m_badehaus.json",

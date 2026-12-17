@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="105">
-<meta name="everstead-build" content="20261217105">
+<meta name="everstead-update" content="106">
+<meta name="everstead-build" content="20261217106">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6715,10 +6715,10 @@ function harborPiers(){const wood=col('#7a5a36'),dk=col('#4a3420');for(const b o
 // ===== U102: Natürliche Landschaft – weiche Hügel, geschwungene Ufer, Sandstrände, schroffe Berge statt Quadrate =====
 var SMOOTHT=1,SUBD=3,WATERBED=.34;
 const isW=i=>S.map[i]===3&&!S.road[i];
-function pinT(i){return !isW(i)&&(!!occ[i]||(S.road[i]>0))}
+function pinT(i){if(isW(i))return false;if(S.road[i]>0)return true;const o=occ[i];if(!o)return false;const b=bById.get(o);if(b&&BT[b.t]&&(BT[b.t].nearW||BT[b.t].onSand||BT[b.t].onWater||BT[b.t].port))return false;return true}
 var VHC=null,VAC=null,VHK='';
 function vHraw(vx,vy){let pm=-1e9,anyPin=false;for(const[a,b]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a;if(pinT(i)){anyPin=true;pm=Math.max(pm,topY(i))}}if(anyPin)return pm;
- const WT=[1,3,3,1];let sw=0,sh=0;for(let q=0;q<4;q++)for(let r=0;r<4;r++){const a=vx-2+r,b=vy-2+q;if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a,ty=topY(i),w=WT[q]*WT[r];sh+=(isW(i)?ty-WATERBED-(isSeaT(i)?Math.min(.4,((DEPTH&&DEPTH[i])||1)*.08):0):ty)*w;sw+=w}return sw?sh/sw:0}
+ const WT=[1,3,3,1];let sw=0,sh=0;for(let q=0;q<4;q++)for(let r=0;r<4;r++){const a=vx-2+r,b=vy-2+q;if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a,ty=topY(i),w=WT[q]*WT[r];sh+=(isW(i)?ty-WATERBED-(isSeaT(i)?Math.min(.4,((DEPTH&&DEPTH[i])||1)*.08):0):ty)*w;sw+=w}let h=sw?sh/sw:0,ml=1e9;for(const[a,b]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a;if(!isW(i))ml=Math.min(ml,topY(i))}if(ml<1e9)h=Math.max(h,ml-.035);return h}
 function vAraw(vx,vy){let pin=false,w=0,m=0;for(const[x,y]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(pinT(i))pin=true;if(isW(i))w=1;if(S.map[i]===2)m=Math.max(m,hgtAt(i)>=2?1:.5)}if(pin)return 0;return Math.max(w*.09,m*.16)}
 function vCache(){const n=(W+1)*(H+1);if(!VHC||VHC.length!==n){VHC=new Float32Array(n);VAC=new Float32Array(n)}for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){VHC[y*(W+1)+x]=vHraw(x,y);VAC[y*(W+1)+x]=vAraw(x,y)}}
 function vH(vx,vy){vx=Math.max(0,Math.min(W,vx));vy=Math.max(0,Math.min(H,vy));return VHC?VHC[vy*(W+1)+vx]:vHraw(vx,vy)}
@@ -6752,7 +6752,7 @@ function smoothTile(x,y,i,ty,c){const hs=[vH(x,y),vH(x+1,y),vH(x,y+1),vH(x+1,y+1
   P.push([px,h,pz]);NM.push(n);C.push([rgb[0],rgb[1],rgb[2],c[3]==null?1:c[3]])}
  const idx=(a,b)=>b*(N+1)+a;for(let b=0;b<N;b++)for(let a=0;a<N;a++){const q=[idx(a,b),idx(a+1,b),idx(a+1,b+1),idx(a,b+1)];for(const k of[0,1,2,0,2,3]){const v=q[k];G.v(P[v][0],P[v][1],P[v][2],NM[v][0],NM[v][1],NM[v][2],C[v],0)}}
  // Wasserfläche über Uferkacheln, damit das Wasser natürlich an den Hang läuft
- if(near&&!pin&&!wt){let lo=1e9;for(const p of P)lo=Math.min(lo,p[1]);if(lo<W0.wl+.001){const wl=W0.wl,cc=W0.sea?(()=>{const v=seaRGB(.6);return[v[0],v[1],v[2],1]})():col(hgtAt(W0.j)<0?'#3f7aa6':'#4a86b0');const Q=[[x,wl,y],[x+1,wl,y],[x+1,wl,y+1],[x,wl,y+1]];for(const k of[0,1,2,0,2,3])G.v(Q[k][0],Q[k][1],Q[k][2],0,1,0,cc,-1)}}}
+ if(near&&!pin&&!wt){let lo=1e9;for(const p of P)lo=Math.min(lo,p[1]);if(lo<W0.wl+.001){const wl=W0.wl,Q=[[x,wl,y],[x+1,wl,y],[x+1,wl,y+1],[x,wl,y+1]],lc=col(hgtAt(W0.j)<0?'#3f7aa6':'#4a86b0'),CC=Q.map(q=>{if(!W0.sea)return lc;const v=seaRGB(cornerDepth(q[0],q[2]));return[v[0],v[1],v[2],1]});for(const k of[0,1,2,0,2,3])G.v(Q[k][0],Q[k][1],Q[k][2],0,1,0,CC[k],-1)}}}
 // Wassertiefe unter Wasserkacheln: Kachel-Wasser liegt weiter auf ty; Seegrund wird über die Hänge sichtbar
 
 // ===== Werkzeugleiste unten statt links =====
@@ -6863,6 +6863,27 @@ MDEF.stadttor={sc:.98,vs:1.05};if(!GLBK.includes('stadttor'))GLBK.push('stadttor
 {const _fd=festDaily;festDaily=function(){_fd();try{const n=S.b.filter(b=>b.t==='stadttor'&&b.built>=1).length;if(n){S.rep=Math.min(100,(S.rep||0)+.3*Math.min(2,n));if(day()%5===0)for(const s of S.p)if(!s.away&&rnd()<.15)addM(s,'stolz')}}catch(e){}}}
 ACH.push(['tor','🏰','Tor zur Welt','gebaute Stadttore',()=>S.b.filter(b=>b.t==='stadttor'&&b.built>=1).length,[1,2,4]]);
 {const _pb5=pBld;pBld=function(b){let h=_pb5(b);if(b&&['stadttor','leuchtturm','hafen'].includes(b.t))h=h.replace(/(<p class="sub">[^<·]*?) · [^<]*<\/p>/,'$1</p>');return h}}
+
+// ===== U106: Realistische Gebäudegrößen – Rathaus, Schule, Kirche, Musikhaus als große 2×2-Bauten; Betriebe mindestens so groß wie Wohnhäuser =====
+var BIGT=['schule','rathaus','musikhaus','kirche'];for(const t of BIGT)if(BT[t])BT[t].sz=2;
+// Wohnhäuser etwas kleiner, Handwerksbetriebe behalten volle Grundstücksgröße
+for(const k of['haus','villa','chalet','gut'])if(MDEF[k])MDEF[k].sc=.84;
+for(const k of['schule','rathaus','musikhaus','kirche'])if(MDEF[k]){MDEF[k].sc=.92}
+function bigFree(x,y,z,self){if(x<1||y<1||x+z>W-1||y+z>H-1)return false;const h0=S.hgt?S.hgt[y*W+x]||0:0;
+ for(let dy=0;dy<z;dy++)for(let dx=0;dx<z;dx++){const i=(y+dy)*W+x+dx,t=S.map[i];if(t!==0&&t!==5&&t!==6)return false;if(S.hgt&&(S.hgt[i]||0)!==h0)return false;if(occ[i]&&occ[i]!==self.id)return false;if(S.road[i]&&!(x+dx===self.x&&y+dy===self.y))return false}return true}
+function rebuildOcc(){occ.fill(0);for(const b of S.b){const z=szOf(b.t);for(let dy=0;dy<z;dy++)for(let dx=0;dx<z;dx++){const i=(b.y+dy)*W+b.x+dx;if(i>=0&&i<occ.length)occ[i]=b.id}}pcache.clear();bDirty=true}
+function migrateBig(quiet){if(!S||!S.b)return;const moved=[];let any=false;
+ // Belegung wie vor der Änderung (1×1) aufbauen, damit die Prüfung stimmt
+ occ.fill(0);for(const b of S.b){const z=BIGT.includes(b.t)&&!b._big?1:szOf(b.t);for(let dy=0;dy<z;dy++)for(let dx=0;dx<z;dx++){const i=(b.y+dy)*W+b.x+dx;if(i>=0&&i<occ.length)occ[i]=b.id}}
+ for(const b of S.b){if(!BIGT.includes(b.t)||b._big)continue;any=true;let pos=null;
+  for(const[a,c]of[[0,0],[-1,0],[0,-1],[-1,-1]])if(bigFree(b.x+a,b.y+c,2,b)){pos=[b.x+a,b.y+c];break}
+  if(!pos)for(let r=1;r<=16&&!pos;r++)for(let dy=-r;dy<=r&&!pos;dy++)for(let dx=-r;dx<=r&&!pos;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(bigFree(b.x+dx,b.y+dy,2,b))pos=[b.x+dx,b.y+dy]}
+  if(pos){const far=Math.max(Math.abs(pos[0]-b.x),Math.abs(pos[1]-b.y))>1;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)occ[(pos[1]+dy)*W+pos[0]+dx]=b.id;b.x=pos[0];b.y=pos[1];b._big=1;b.M=null;b._wr=0;if(far)moved.push(bName(b))}
+  else b._big=1}
+ if(!any){rebuildOcc();return}rebuildOcc();try{redrawAll()}catch(e){}if(moved.length&&!quiet)setTimeout(()=>{try{log(`🏛️ Neue Größen: ${moved.join(', ')} ${moved.length>1?'brauchten':'brauchte'} mehr Platz und ${moved.length>1?'stehen':'steht'} jetzt ein Stück weiter.`);toast('🏛️ Große Gebäude haben jetzt mehr Platz bekommen.')}catch(e){}},2500)}
+{const _lo=loadObj;loadObj=function(p){const r=_lo(p);if(r)try{migrateBig()}catch(e){console.warn(e)}return r}}
+{const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{migrateBig(true)}catch(e){console.warn(e)}return r}}
+try{migrateBig()}catch(e){console.warn(e)}
 
 })();
 </script>
