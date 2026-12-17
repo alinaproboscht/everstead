@@ -1,7 +1,7 @@
 {
-  "build": 2026121797,
+  "build": 2026121798,
   "file": "everstead.html",
-  "notes": "Neue 3D-Modelle: Musikhaus, Reitstall mit Pferden, Leuchtturm (neues Bauwerk), Kühe und Pferde als Modelle",
+  "notes": "Gebäudebild zeigt das echte 3D-Modell, Räume antippen führt direkt hinein, Reitstall mit Pferdezucht und Fohlen",
   "models": [
     {
       "file": "m_badehaus.json",

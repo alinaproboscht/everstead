@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="97">
-<meta name="everstead-build" content="2026121797">
+<meta name="everstead-update" content="98">
+<meta name="everstead-build" content="2026121798">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -4801,7 +4801,7 @@ function refresh(force){if(!force&&(performance.now()<ui.hold||document.activeEl
  if(ui.tab==='cit'&&s){t='Bewohner';h=pCit(s)}else if(ui.tab==='cit'&&dd){t='In Erinnerung';h=pDead(dd)}else if(ui.tab==='bld'&&b){t=bName(b);h=pBld(b)}
  else if(ui.tab==='build'){t='Bauen';h=pBuild()}else if(ui.tab==='blds'){t='Gebäude';h=pBlds()}else if(ui.tab==='trade'){t='Handel';h=pTrade()}else if(ui.tab==='veh'){t='Fahrzeuge';h=pVeh()}else if(ui.tab==='era'){t='Epoche';h=pEra()}else if(ui.tab==='people'){t='Bewohner';h=pPeople()}else if(ui.tab==='roads'){t='Wege';h=pRoads()}else if(ui.tab==='log'){t='Chronik';h=pLog()}
  else{if(ui.tab==='cit'||ui.tab==='bld')ui.tab=null;t=S.name;h=pHome()}
- const key=t+h;if(key!==ui.last){ui.last=key;$('ptitle').textContent=t;$('pbody').innerHTML=h;const cvp=$('pbody').querySelector('canvas[data-prev]');if(cvp)drawPreview(cvp,bById.get(+cvp.dataset.prev).d)}
+ const key=t+h;if(key!==ui.last){ui.last=key;$('ptitle').textContent=t;$('pbody').innerHTML=h;const cvp=$('pbody').querySelector('canvas[data-prev]');if(cvp)bPreview(cvp,bById.get(+cvp.dataset.prev))}
  document.querySelectorAll('#tools button[data-tab]').forEach(x=>x.setAttribute('aria-pressed',ui.tab===x.dataset.tab));hud();
 }
 function pHome(){const st=[['people',S.p.length,'Bewohner'],['hammer',S.p.filter(s=>s.job&&!isKid(s)).length,'Beschäftigt'],['house',S.p.filter(s=>!s.home).length,'Ohne Zuhause'],['hall',S.b.filter(vacant).length,'Freie Häuser']];
@@ -4865,12 +4865,12 @@ function pDead(d){const tabs=[['story','Geschichte'],['fam','Familie']].map(([k,
  return head(d)+`<div class="subtabs">${tabs}</div>`+(ui.ptab==='fam'?pTree(d):pStory(d))}
 function pBld(b){
  const T=F(b),ins=insideOf(b),wk=S.p.filter(s=>s.job===b.id);let h=`<p class="sub">${T.n}${b.d?' · '+FORMS[b.d.f].n+(b.d.fl>1?`, ${b.d.fl} Etagen`:''):''}</p>`;
- if(b.d)h+=`<canvas class="prev" data-prev="${b.id}" width="240" height="170"></canvas>`;
+ if(b.d||MDEF[b.t]||FARMHOUSE[b.t])h+=`<canvas class="prev" data-prev="${b.id}" width="240" height="170"></canvas>`;
  if(b.built<1)h+=`<p><b>Baustelle ${Math.round(b.built*100)} %</b> – ${b.st}. Arbeitslose helfen automatisch mit.</p>`;
  else{if(b.st)h+=`<p><b>${b.st}</b></p>`;
   if(T.wh)h+=`<p class="sub">Produktion: ${T.in?Object.entries(T.in).map(([k,n])=>RES[k][0]+n).join(' ')+' → ':''}${Object.entries(T.out).map(([k,n])=>RES[k][0]+n).join(' ')} je ${T.wh} Arbeitsstunden</p>`+prodBlock(b);
   if(T.shop)h+='<p class="sub">Verkauft Brot für 2 Taler.</p>';if(T.tavern)h+='<p class="sub">Warmes Essen 2 Taler, abends Geselligkeit. Nur geöffnet, wenn das Personal da ist.</p>'}
- if(b.plan){const A=planA(b),fs=PLAN_FUNC[b.t]?fnSummary(F(b)):null;h+=`${fs?`<h3>Erkannte Funktionen</h3><p>${fs.join(' · ')||'<span class="hint">Noch keine – richte Räume ein.</span>'}</p>`:''}<h3>Räume & Bereiche</h3><ul class="rooms">${A.floors.map((f,fi)=>f.rooms.map(r=>`<li><span>${fi?'OG'+(fi>1?fi:''):'EG'}</span><b>${r.type==='leer'?'Leerer Raum':RT[r.type].i+' '+RT[r.type].n}</b>${r.w.length?`<em>${r.w.join(' · ')}</em>`:''}</li>`).join('')).join('')}</ul>`}
+ if(b.plan){const A=planA(b),fs=PLAN_FUNC[b.t]?fnSummary(F(b)):null;h+=`${fs?`<h3>Erkannte Funktionen</h3><p>${fs.join(' · ')||'<span class="hint">Noch keine – richte Räume ein.</span>'}</p>`:''}<h3>Räume & Bereiche</h3><ul class="rooms">${A.floors.map((f,fi)=>f.rooms.map((r,ri)=>`<li data-a="room" data-v="${fi}:${ri}" role="button" title="Hineingehen"><span>${fi?'OG'+(fi>1?fi:''):'EG'}</span><b>${r.type==='leer'?'Leerer Raum':RT[r.type].i+' '+RT[r.type].n}</b>${r.w.length?`<em>${r.w.join(' · ')}</em>`:''}</li>`).join('')).join('')}</ul>`}
  if(T.slots)h+=`<h3>Personal ${wk.length}/${T.slots}</h3><ul class="list">${wk.map(p=>personRow(p,`${jobTitle(p)} · Handwerk ${Math.round(p.skill)}`)).join('')||'<li class="hint">Das Gebäude sucht automatisch Personal.</li>'}</ul>`;
  if(beds(b)>0){const r=residents(b);h+=`<h3>Haushalt ${r.length}/${beds(b)} Betten · Vorrat 🍞 ${b.stock||0}</h3><ul class="list">${r.map(p=>personRow(p,`${age(p)} J.`)).join('')||'<li class="hint">Steht leer. Eine neue Familie kann einziehen.</li>'}</ul>`}
  if(ins.length)h+=`<h3>Gerade drinnen</h3><ul class="list">${ins.map(p=>personRow(p,esc(where(p)))).join('')}</ul>`;
@@ -6591,11 +6591,50 @@ function aniMat(k,x,z,a,len,y){const H=HGM[k],ex=H.mx[0]-H.mn[0],ez=H.mx[2]-H.mn
  return{M:[c,0,-sn,0, 0,s,0,0, sn,0,c,0, x-(mx*c+mz*sn),y,z-(-mx*sn+mz*c),1]}}
 // Pferde auf der Koppel des Reitstall-Modells – grasen und laufen langsam umher
 function stallHorses(){const out=[];if(!aniReady('pferd'))return out;const t=(S.t||0)/600;
- for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall')continue;const Mb=b.M||hgMat(b),pts=[[-.14,-.22,.2],[.08,-.16,1.7],[-.02,-.3,3.6]];
-  pts.forEach(([px,pz,ph],i)=>{const wx=px+Math.sin(t*.7+ph)*.035,wz=pz+Math.cos(t*.5+ph*1.3)*.025;const H=HGM.reitstall;if(!H)return;
-   const gx=Mb[0]*wx+Mb[8]*wz+Mb[12],gz=Mb[2]*wx+Mb[10]*wz+Mb[14],yy=hgtAt(Math.floor(gz)*W+Math.floor(gx))*HS;out.push(aniMat('pferd',gx,gz,ph+Math.sin(t*.3+i)*.8+ANIDEF.pferd.off,.27,yy))})}return out}
+ for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall')continue;const Mb=b.M||hgMat(b),hd=herdOf(b),PT=[[-.14,-.22,.2],[.08,-.16,1.7],[-.02,-.3,3.6],[-.22,-.12,5.1],[.12,-.28,2.4],[-.08,-.1,4.4]],n=Math.min(6,hd.h+hd.f.length),pts=PT.slice(0,n);
+  pts.forEach(([px,pz,ph],i)=>{const foal=i>=hd.h;const wx=px+Math.sin(t*.7+ph)*.035,wz=pz+Math.cos(t*.5+ph*1.3)*.025;const H=HGM.reitstall;if(!H)return;
+   const gx=Mb[0]*wx+Mb[8]*wz+Mb[12],gz=Mb[2]*wx+Mb[10]*wz+Mb[14],yy=hgtAt(Math.floor(gz)*W+Math.floor(gx))*HS;out.push(aniMat('pferd',gx,gz,ph+Math.sin(t*.3+i)*.8+ANIDEF.pferd.off,foal?.17:.27,yy))})}return out}
 {const _mi=mkItems;mkItems=function(){const base=_mi(),o=Object.assign({},base);try{const add=(k,it)=>{o[k]=(o[k]===base[k]?(base[k]||[]).slice():o[k]||[]);o[k].push(it)};
   for(const L of[ANIS,ANID])for(const[k,x,z,a,len,y]of L)if(HGM[k])add(k,aniMat(k,x,z,a+ANIDEF[k].off,len,y));for(const it of stallHorses())add('pferd',it)}catch(e){console.warn(e)}return o}}
+
+// Reitstall als Vergnügungs- und Zuchtort: Fohlen kommen zur Welt und wachsen heran
+Object.assign(MOODLET,{fohlen:{i:'🐴',n:'Ein Fohlen ist geboren!',v:7,h:24,e:'glueck'}});
+function herdOf(b){S.herd=S.herd||{};return S.herd[b.id]||(S.herd[b.id]={h:3,f:[]})}
+function herdDaily(){for(const b of S.b){if(b.t!=='reitstall'||b.built<1)continue;const hd=herdOf(b);
+  for(const d of hd.f.slice())if(day()-d>=24){hd.f=hd.f.filter(x=>x!==d);hd.h++;log(`🐎 Ein Fohlen im ${bName(b)} ist zu einem prächtigen Pferd herangewachsen.`)}
+  const staff=S.p.some(p=>p.job===b.id);if(staff&&hd.h>=2&&hd.h+hd.f.length<6&&rnd()<.09){hd.f.push(day());cnt('fohlen');repAdd(1);for(const s of S.p)if(!s.away&&(isKid(s)||s.job===b.id||(s.likes||[]).includes('Pferde')))addM(s,'fohlen');
+   const txt=`🐴 Im ${bName(b)} ist ein Fohlen zur Welt gekommen! Die Kinder des Dorfes sind ganz aus dem Häuschen.`;log(txt);(S.chron=S.chron||[]).unshift({d:day(),t:txt});toast(txt)}}}
+{const _fd=festDaily;festDaily=function(){_fd();try{herdDaily()}catch(e){console.warn(e)}}}
+{const _pb=pBld;pBld=function(b){let h=_pb(b);if(b&&b.t==='reitstall'&&b.built>=1){const hd=herdOf(b);h=h.replace('<h3>',`<div class="herd"><b>🐎 ${hd.h} Pferde${hd.f.length?` · 🐴 ${hd.f.length} Fohlen`:''}</b><span>Vergnügen & Zucht: Gäste reiten aus, und solange eine Stallmeisterin oder ein Stallmeister da ist, kommen ab und zu Fohlen zur Welt (bis zu 6 Tiere).</span></div><h3>`)}return h}}
+ACH.push(['fohlen','🐴','Pferdezucht','geborene Fohlen',()=>(S.cnt||{}).fohlen||0,[1,4,10]]);
+{const st=document.createElement('style');st.textContent=`.herd{background:var(--chip,#f6efe0);border-radius:12px;padding:8px 10px;margin:8px 0}.herd b{display:block}.herd span{font-size:.82rem;opacity:.8}`;document.head.appendChild(st)}
+
+// ===== U98: Gebäudebild zeigt das echte 3D-Modell, Räume antippen führt direkt hinein =====
+function bPreview(cvp,b){if(!b)return;const k=glbKey(b);if(k&&HGM[k]&&HGM[k].tex){try{if(previewGLB(cvp,k,b))return}catch(e){console.warn('Vorschau',e)}}
+ if(b.d)drawPreview(cvp,b.d);
+ // Modell lädt noch: später erneut versuchen
+ if((MDEF[b.t]||FARMHOUSE[b.t]||b.t==='haus')&&!(k&&HGM[k]&&HGM[k].tex)&&(cvp._try||0)<20){cvp._try=(cvp._try||0)+1;setTimeout(()=>{if(cvp.isConnected){const kk=glbKey(b);if(kk)hgInit(kk);bPreview(cvp,b)}},600)}}
+function previewGLB(cv2,k,b){if(!GL_OK)return false;if(PFB_OK===null){try{PFB_OK=initPFB()}catch(e){PFB_OK=false}}if(!PFB_OK)return false;const H=HGM[k];if(!H||!H.tex)return false;
+ const ex=H.mx[0]-H.mn[0],ez=H.mx[2]-H.mn[2],ey=H.mx[1]-H.mn[1],vs=(MDEF[k]&&MDEF[k].vs)||1,s=1.6/Math.max(ex,ez),h=ey*s*vs,a=HG_OFF+((b&&b.rot)||0)*0,c=Math.cos(a)*s,sn=Math.sin(a)*s,ox=-(H.mn[0]+H.mx[0])/2,oz=-(H.mn[2]+H.mx[2])/2;
+ const M=[c,0,-sn,0, 0,s*vs,0,0, sn,0,c,0, ox*c+oz*sn,-H.mn[1]*s*vs,-ox*sn+oz*c,1];
+ const dist=Math.max(2.6,h*1.5+1.4),eye=[dist*.62,h*.55+dist*.38,dist*.86],tgt=[0,h*.45,0];
+ const sv=VPM,se=EYE;VPM=mmul(persp(.62,1,.2,40),lookAt(eye,tgt));EYE=eye;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,PFB);gl.viewport(0,0,PSZ,PSZ);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
+ const ld=[-.45,.75,.6],l=Math.hypot(...ld);const Lt={ld:ld.map(v=>v/l),lc:[1.02,.97,.88],sky:[.62,.68,.78],gnd:[.36,.32,.26],fog:[1,1,1],night:0,day:1,indoor:0};
+ try{hgDraw1(H,[{M}],Lt,false,MDEF[k]&&MDEF[k].np)}finally{VPM=sv;EYE=se}
+ gl.readPixels(0,0,PSZ,PSZ,gl.RGBA,gl.UNSIGNED_BYTE,PPX);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
+ const tc=ptmp.getContext('2d'),img=tc.createImageData(PSZ,PSZ),row=PSZ*4;for(let y=0;y<PSZ;y++)img.data.set(PPX.subarray((PSZ-1-y)*row,(PSZ-y)*row),y*row);tc.putImageData(img,0,0);
+ const r=window.devicePixelRatio||1,w=cv2.clientWidth||240,hh=cv2.clientHeight||170;cv2.width=w*r;cv2.height=hh*r;const g2=cv2.getContext('2d');g2.setTransform(r,0,0,r,0,0);
+ const g=g2.createLinearGradient(0,0,0,hh);g.addColorStop(0,'#bfd8ea');g.addColorStop(.7,'#e8f0e6');g.addColorStop(1,'#a8c98a');g2.fillStyle=g;g2.fillRect(0,0,w,hh);g2.fillStyle='rgba(60,90,40,.35)';g2.beginPath();g2.ellipse(w/2,hh*.9,w*.36,hh*.07,0,0,7);g2.fill();
+ const sz=Math.min(w,hh*1.3);g2.drawImage(ptmp,0,0,PSZ,PSZ,(w-sz)/2,hh-sz*.98,sz,sz);return true}
+// Räume antippen
+function goRoom(b,fi,ri){if(!b||!b.plan)return;if(b.built<1)return toast('Das Gebäude ist noch eine Baustelle.');const R=b.plan.floors[fi]&&b.plan.floors[fi].rooms[ri];enterHouse(b,fi);
+ if(R){cam.x=R.x+R.w/2;cam.y=R.y+R.h/2;cam.dist=clamp(Math.max(R.w,R.h)*2.6+6,8,22);cam.tx=null;IVHL={fi,ri,t:performance.now()+2600};const A=planA(b),r=A.floors[fi]&&A.floors[fi].rooms[ri];if(r)toast(`${r.type==='leer'?'Leerer Raum':RT[r.type].i+' '+RT[r.type].n} · ${fi?'Obergeschoss':'Erdgeschoss'}`)}}
+var IVHL=null;
+{const _act2=act;act=function(a,v,el){if(a==='room'){const b=ui.sel&&ui.sel.k==='b'&&bById.get(ui.sel.id);if(b){const[fi,ri]=String(v).split(':').map(Number);goRoom(b,fi,ri)}return}return _act2(a,v,el)}}
+// kurzes Aufleuchten des gewählten Raums im Innenraum
+{const _cl2=cozyLamps;cozyLamps=function(b,fl,a){_cl2(b,fl,a);try{if(IVHL&&IM&&IM.f===IVHL.fi&&performance.now()<IVHL.t){const R=fl.rooms[IVHL.ri];if(R){const k=(IVHL.t-performance.now())/2600,g=G;G=BT_DT;const c=col('#ffd36a',.18+.25*Math.abs(Math.sin(performance.now()/180))*k);gq(R.x+.05,R.y+.05,R.x+R.w-.05,R.y+R.h-.05,.02,c);G=g}}}catch(e){}}}
+{const st=document.createElement('style');st.textContent=`.rooms li[data-a="room"]{cursor:pointer;transition:background .15s}.rooms li[data-a="room"]:hover,.rooms li[data-a="room"]:active{background:#f2e2b8}.rooms li[data-a="room"]::after{content:'›';margin-left:auto;color:var(--muted);font-size:1.1rem}`;document.head.appendChild(st)}
 
 })();
 </script>
