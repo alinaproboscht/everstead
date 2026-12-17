@@ -1,7 +1,7 @@
 {
-  "build": 2026121796,
+  "build": 2026121797,
   "file": "everstead.html",
-  "notes": "Steuerung & Baumodus: Live-Prüfung des Bauplatzes, Kostenanzeige, Serienbau, Nochmal-Knopf, Zuletzt gebaut, Tastenkürzel, sanfte Kamera",
+  "notes": "Neue 3D-Modelle: Musikhaus, Reitstall mit Pferden, Leuchtturm (neues Bauwerk), Kühe und Pferde als Modelle",
   "models": [
     {
       "file": "m_badehaus.json",
@@ -292,6 +292,31 @@
       "file": "m_zuckerbaecker.json",
       "size": 1081584,
       "sha": "50dfead52d34"
+    },
+    {
+      "file": "m_reitstall.json",
+      "size": 1044673,
+      "sha": "1804a4dc557d"
+    },
+    {
+      "file": "m_kuh.json",
+      "size": 835169,
+      "sha": "dcc8fcef6737"
+    },
+    {
+      "file": "m_leuchtturm.json",
+      "size": 884483,
+      "sha": "7e7a2b81d85e"
+    },
+    {
+      "file": "m_pferd.json",
+      "size": 881615,
+      "sha": "e2575c133431"
+    },
+    {
+      "file": "m_musikhaus.json",
+      "size": 1033269,
+      "sha": "480a698be96e"
     }
   ]
 }
