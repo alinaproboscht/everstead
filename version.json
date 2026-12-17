@@ -1,7 +1,7 @@
 {
-  "build": 2026120390,
+  "build": 2026120391,
   "file": "everstead.html",
-  "notes": "Sorgen der Bewohner, Glückspunkte, Talente, Dorfübersicht Wünsche & Sorgen",
+  "notes": "Inneneinrichtung: realistische Materialien, Kontaktschatten, gebäudespezifische Waren, Wandschmuck und Bodenstücke",
   "models": [
     {
       "file": "m_badehaus.json",
