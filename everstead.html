@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="106">
-<meta name="everstead-build" content="20261217106">
+<meta name="everstead-update" content="107">
+<meta name="everstead-build" content="20261217107">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -3583,7 +3583,7 @@ function drawBridges(){BRIDGEH={};const SP=bridgeSpans(),st=col('#c9a27a'),st2=c
    if(t%2===1&&L>=3)for(const s of[-1,1]){const yy=ly+hump(t+.5)+.13;B(a0+.5,yy,s*(Wd/2-.025),.07,.04,.07,cap);const pp=P(a0+.5,yy+.04,s*(Wd/2-.025));cyl(TR(pp[0],pp[1],pp[2]),.018,.022,.1,6,stat);ell3(TR(pp[0],pp[1]+.12,pp[2]),.016,.02,.016,4,5,stat)}}
   for(const[k,end]of[[0,e1],[1,e2]]){const ue=k?u0+L:u0,dir=k?1:-1,ly0=landY(end);BRIDGEH[end]=Math.max(BRIDGEH[end]||0,(ly-ly0)/2);
    for(let q=0;q<6;q++){const f=(q+.5)/6,uu=ue+dir*f,yy=ly-(ly-ly0)*f;B(uu,ly0,0,1/6+.004,Math.max(.01,yy-ly0),Wd,st2);B(uu,yy,0,1/6+.004,.006,Wd-.12,col('#9d978c'));for(const s of[-1,1]){B(uu,yy,s*(Wd/2-.025),1/6+.004,.1,.05,st2);B(uu,yy+.1,s*(Wd/2-.025),1/6+.004,.02,.065,cap)}}}
-  if(L>=3&&e1>=0&&!occ[e1]&&S.map[e1]!==3){const ue=u0-1.4,y0=landY(e1);for(const s of[-1,1]){const pp=P(ue,y0,s*(Wd/2+.08));cyl(TR(pp[0],pp[1],pp[2]),.1,.1,.55,10,col('#ece6da'));cone(TR(pp[0],pp[1]+.55,pp[2]),.12,.24,10,col('#3e4a52'));const wp=P(ue+.11,y0+.3,s*(Wd/2+.08));box(TR(wp[0],wp[1],wp[2],ry),.012,.06,.04,WIN,1)}
+  if(false&&L>=3&&e1>=0&&!occ[e1]&&S.map[e1]!==3){const ue=u0-1.4,y0=landY(e1);for(const s of[-1,1]){const pp=P(ue,y0,s*(Wd/2+.08));cyl(TR(pp[0],pp[1],pp[2]),.1,.1,.55,10,col('#ece6da'));cone(TR(pp[0],pp[1]+.55,pp[2]),.12,.24,10,col('#3e4a52'));const wp=P(ue+.11,y0+.3,s*(Wd/2+.08));box(TR(wp[0],wp[1],wp[2],ry),.012,.06,.04,WIN,1)}
    B(ue,y0+.34,0,.16,.14,Wd+.12,col('#ece6da'));B(ue,y0+.48,0,.18,.03,Wd+.16,col('#3e4a52'))}}}
 // ===== Brücken bearbeiten =====
 function spanOf(i){return bridgeSpans().find(s=>s.tiles.includes(i))||null}
