@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="102">
-<meta name="everstead-build" content="20261217102">
+<meta name="everstead-update" content="103">
+<meta name="everstead-build" content="20261217103">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -5149,9 +5149,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  if(ui.direct)directStep(dt);if(E)edDraw();else drawScene(ui);uiAcc+=dt;if(uiAcc>.35){uiAcc=0;refresh(false);updQueue()}saveAcc+=dt;if(saveAcc>15){saveAcc=0;save()}gfxMonitor(dt);if(cam.fp)fpStep(Math.min(.05,dt))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('pagehide',save);
 try{ui.gfx=localStorage.getItem('everstead-gfx')||'auto'}catch(e){ui.gfx='auto'}const loaded=load();if(!loaded){newGame('Lindenau')}
-idbLoad().then(p=>{if(p&&(!loaded||(p.savedAt||0)>(S.savedAt||0)+1000)){if(loadObj(p)){if(!$('modal').hidden&&!loaded)closeModal();redrawAll();refresh(true);toast('💾 Spielstand geladen.')}}});
+idbLoad().then(p=>{if(p&&(!loaded||(p.savedAt||0)>(S.savedAt||0)+1000)){if(loadObj(p)){if(!$('modal').hidden&&!loaded)closeModal();redrawAll();refresh(true)}}try{BOOTREADY=1;bootMenuRefresh()}catch(e){}});
 redrawAll();resize();refresh(true);requestAnimationFrame(frame);
-if(!loaded)showStart();
+try{bootMenu(loaded)}catch(e){console.warn(e);if(!loaded)showStart()}
 
 const _pBld0=pBld;pBld=function(b){const h=_pBld0(b);return b&&b.t==='lagerhaus'&&b.built>=1?whView(b)+storeView()+h:h};
 
@@ -6719,7 +6719,7 @@ function pinT(i){return !isW(i)&&(!!occ[i]||(S.road[i]>0))}
 var VHC=null,VAC=null,VHK='';
 function vHraw(vx,vy){let pm=-1e9,anyPin=false;for(const[a,b]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a;if(pinT(i)){anyPin=true;pm=Math.max(pm,topY(i))}}if(anyPin)return pm;
  const WT=[1,3,3,1];let sw=0,sh=0;for(let q=0;q<4;q++)for(let r=0;r<4;r++){const a=vx-2+r,b=vy-2+q;if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a,ty=topY(i),w=WT[q]*WT[r];sh+=(isW(i)?ty-WATERBED-(isSeaT(i)?Math.min(.4,((DEPTH&&DEPTH[i])||1)*.08):0):ty)*w;sw+=w}return sw?sh/sw:0}
-function vAraw(vx,vy){let pin=false,w=0,m=0;for(const[x,y]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(pinT(i))pin=true;if(isW(i))w=1;if(S.map[i]===2)m=Math.max(m,hgtAt(i)>=2?1:.5)}if(pin)return 0;return Math.max(w*.09,m*.16,.025)}
+function vAraw(vx,vy){let pin=false,w=0,m=0;for(const[x,y]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(pinT(i))pin=true;if(isW(i))w=1;if(S.map[i]===2)m=Math.max(m,hgtAt(i)>=2?1:.5)}if(pin)return 0;return Math.max(w*.09,m*.16)}
 function vCache(){const n=(W+1)*(H+1);if(!VHC||VHC.length!==n){VHC=new Float32Array(n);VAC=new Float32Array(n)}for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){VHC[y*(W+1)+x]=vHraw(x,y);VAC[y*(W+1)+x]=vAraw(x,y)}}
 function vH(vx,vy){vx=Math.max(0,Math.min(W,vx));vy=Math.max(0,Math.min(H,vy));return VHC?VHC[vy*(W+1)+vx]:vHraw(vx,vy)}
 function vAmp(vx,vy){vx=Math.max(0,Math.min(W,vx));vy=Math.max(0,Math.min(H,vy));return VAC?VAC[vy*(W+1)+vx]:vAraw(vx,vy)}
@@ -6740,7 +6740,10 @@ function blendRGB(px,pz,ci){const cx=px-.5,cz=pz-.5,x0=Math.floor(cx),z0=Math.fl
  const g=(a,b)=>{if(a<0||b<0||a>=W||b>=H)return own;const j=b*W+a;if(plazaRd(j)===3||S.map[j]===4)return own;return isW(j)?own:tileRGB(j)};
  const c00=g(x0,z0),c10=g(x0+1,z0),c01=g(x0,z0+1),c11=g(x0+1,z0+1);return mixc(mixc(c00,c10,fx),mixc(c01,c11,fx),fz)}
 var SAND=hex('#e6d3a0'),WSAND=hex('#c9b27c'),ROCK=hex('#8b8478'),ROCK2=hex('#6f6a60');
-function smoothTile(x,y,i,ty,c){const N=SUBD,P=[],C=[],NM=[],W0=wlOf(x,y),near=!!W0,t=S.map[i],pin=pinT(i),wt=isW(i);
+function smoothTile(x,y,i,ty,c){const hs=[vH(x,y),vH(x+1,y),vH(x,y+1),vH(x+1,y+1)],am=vAmp(x,y)+vAmp(x+1,y)+vAmp(x,y+1)+vAmp(x+1,y+1),flat=Math.max(...hs)-Math.min(...hs)<.14&&am===0&&!wlOf(x,y);
+ if(isW(i)&&Math.max(...hs)+am*.5<ty-.03)return;
+ if(flat){const pin=pinT(i),CO=[[x,y,hs[0]],[x+1,y,hs[1]],[x+1,y+1,hs[3]],[x,y+1,hs[2]]],cs=CO.map(([a,b])=>{const r=pin?tileRGB(i):blendRGB(a,b,i);return[r[0],r[1],r[2],1]}),ns=CO.map(([a,b])=>{const e=.25,hx=smH(a+e,b)-smH(a-e,b),hz=smH(a,b+e)-smH(a,b-e);let nx=-hx/(2*e),nz=-hz/(2*e),l=Math.hypot(nx,1,nz);return[nx/l,1/l,nz/l]});for(const k of[0,1,2,0,2,3])G.v(CO[k][0],CO[k][2],CO[k][1],ns[k][0],ns[k][1],ns[k][2],cs[k],0);return}
+ const N=SUBD,P=[],C=[],NM=[],W0=wlOf(x,y),near=!!W0,t=S.map[i],pin=pinT(i),wt=isW(i);
  for(let b=0;b<=N;b++)for(let a=0;a<=N;a++){const px=x+a/N,pz=y+b/N,h=smH(px,pz),e=.06,hx=smH(px+e,pz)-smH(px-e,pz),hz=smH(px,pz+e)-smH(px,pz-e);let nx=-hx/(2*e),nz=-hz/(2*e),l=Math.hypot(nx,1,nz);const n=[nx/l,1/l,nz/l];
   let rgb=pin?tileRGB(i):blendRGB(px,pz,i);
   if(!pin&&t!==1){if(near){const dh=h-W0.wl,sn=smNoise(px*2.2,pz*2.2)*.05;const sand=1-Math.max(0,Math.min(1,(dh-.22-sn)/.14));if(sand>0)rgb=mixc(rgb,dh<.03?WSAND:SAND,sand)}
@@ -6757,6 +6760,37 @@ function smoothTile(x,y,i,ty,c){const N=SUBD,P=[],C=[],NM=[],W0=wlOf(x,y),near=!
 #tools::-webkit-scrollbar{display:none}#tools button{flex:0 0 auto;width:62px!important;height:58px!important}
 #modehint{left:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}#queue{left:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}#ctxbar{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}#againb{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
 @media (max-width:600px){#tools button{width:54px!important;height:52px!important}#tools button small{font-size:.58rem!important}}`;document.head.appendChild(st)}
+
+// ===== U103: Startmenü – Weiterspielen (mit Namen), vorherige Sicherung, neues Spiel =====
+var BOOTREADY;
+function saveFresh(){return !S||!S.savedAt||!S.p||!S.p.length}
+async function idbPut(key,json){const z=await gz(json);const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction(SAVE_STORE,'readwrite');tx.objectStore(SAVE_STORE).put(z?{z:1,data:z,t:Date.now()}:{z:0,data:json,t:Date.now()},key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function idbGet(key){try{const db=await idbOpen();const rec=await new Promise((res,rej)=>{const tx=db.transaction(SAVE_STORE,'readonly');const q=tx.objectStore(SAVE_STORE).get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(!rec)return null;return JSON.parse(rec.z?await ungz(rec.data):rec.data)}catch(e){return null}}
+var PREVINFO=null;
+function saveLine(p){if(!p)return '';const y=p.t!=null?Math.floor(START_YEAR+(p.t/HOUR/24)/YEARDAYS):'';const n=(p.p||[]).length,d=p.savedAt?new Date(p.savedAt):null;
+ return `${n} Bewohner${y?` · Jahr ${y}`:''}${d?` · gespeichert ${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`:''}`}
+function bootMenu(loaded){let el=$('bootm');if(!el){el=document.createElement('div');el.id='bootm';document.body.appendChild(el)}el.hidden=false;bootMenuRefresh();
+ idbGet('everstead-v1-prev').then(p=>{PREVINFO=p;bootMenuRefresh()})}
+function bootMenuRefresh(){const el=$('bootm');if(!el||el.hidden)return;const has=!saveFresh();
+ const img=(typeof UIIMG!=='undefined'&&UIIMG.hero)?`<img class="bm-hero" src="${UIIMG.hero}" alt="">`:'';
+ el.innerHTML=`<div class="bm-card">${img}<h2>Willkommen in Everstead</h2>
+  ${has?`<button class="bm-go" data-b="cont"><span>▶</span><div><b>Weiterspielen: ${esc(S.name||'Mein Dorf')}</b><small>${saveLine(S)}</small></div></button>`:(BOOTREADY?'<p class="bm-hint">Kein gespeicherter Spielstand gefunden.</p>':'<p class="bm-hint">⏳ Spielstand wird gesucht …</p>')}
+  ${PREVINFO&&PREVINFO.p&&PREVINFO.p.length?`<button class="bm-alt" data-b="prev"><span>🗂️</span><div><b>Vorherigen Spielstand laden: ${esc(PREVINFO.name||'Dorf')}</b><small>${saveLine(PREVINFO)}</small></div></button>`:''}
+  <button class="bm-new" data-b="new"><span>✨</span><div><b>Neues Spiel</b><small>${has?'Dein aktuelles Dorf wird vorher als „vorheriger Spielstand“ gesichert.':'Eine neue Siedlung gründen.'}</small></div></button>
+  <button class="bm-imp" data-b="imp"><span>📥</span><div><b>Spielstand-Code einfügen</b><small>Aus einer Sicherung oder einem anderen Gerät</small></div></button></div>`;
+ el.onclick=async e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;
+  if(k==='cont'){el.hidden=true;if(!$('modal').hidden)closeModal();refresh(true);return}
+  if(k==='prev'){const cur=!saveFresh()?serializeState():null;const p=PREVINFO;if(p&&loadObj(p)){if(cur)try{await idbPut('everstead-v1-prev',cur);PREVINFO=JSON.parse(cur)}catch(_){}redrawAll();refresh(true);save();el.hidden=true;toast(`💾 ${S.name} geladen.`)}else toast('⚠ Der vorherige Spielstand ließ sich nicht laden.');return}
+  if(k==='new'){if(!saveFresh()){try{const cur=serializeState();await idbPut('everstead-v1-prev',cur);PREVINFO=JSON.parse(cur)}catch(_){toast('⚠ Sicherung fehlgeschlagen – bitte zuerst den Spielstand exportieren.');return}}el.hidden=true;showStart();return}
+  if(k==='imp'){const code=prompt('Spielstand-Code hier einfügen:');if(!code)return;try{if(!saveFresh()){await idbPut('everstead-v1-prev',serializeState())}await importSave(code);redrawAll();refresh(true);el.hidden=true;toast('💾 Spielstand geladen.')}catch(_){toast('⚠ Dieser Code ließ sich nicht laden.')}}}}
+// App-Sicherung (Everstead-App) aktualisiert das Menü
+{const _nr=window.__nativeRestore;if(_nr)window.__nativeRestore=async c=>{const r=await _nr(c);try{bootMenuRefresh()}catch(e){}return r}}
+// Neues Spiel aus dem bisherigen Menü heraus ebenfalls vorher sichern
+{const _ss=showStart;showStart=function(){if(!saveFresh()&&!showStart._b){showStart._b=1;try{idbPut('everstead-v1-prev',serializeState()).then(()=>idbGet('everstead-v1-prev')).then(p=>PREVINFO=p).catch(()=>{})}catch(e){}setTimeout(()=>showStart._b=0,5000)}return _ss.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent=`#bootm{position:fixed;inset:0;z-index:500;background:radial-gradient(circle at 50% 30%,rgba(40,30,18,.55),rgba(10,8,4,.85));display:flex;align-items:center;justify-content:center;padding:16px}#bootm[hidden]{display:none}
+.bm-card{width:min(480px,100%);background:#fbf5e8;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:0 0 16px}.bm-hero{display:block;width:100%;height:150px;object-fit:cover}.bm-card h2{margin:14px 18px 8px;font-family:Georgia,serif;color:#3a2612}
+.bm-card button{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);margin:8px 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.1);background:#fff;text-align:left;font:inherit;cursor:pointer}.bm-card button span{font-size:26px}.bm-card button b{display:block;font-size:16px;color:#2a1c0c}.bm-card button small{color:#6a5a44;font-size:12px}
+.bm-card .bm-go{background:linear-gradient(180deg,#f8e2a2,#d6a24a);border-color:#a8792a}.bm-card .bm-new{background:#eef6ea}.bm-hint{margin:8px 18px;color:#6a5a44}`;document.head.appendChild(st)}
 
 })();
 </script>

@@ -1,7 +1,7 @@
 {
-  "build": 20261217102,
+  "build": 20261217103,
   "file": "everstead.html",
-  "notes": "Natürliche Landschaft: weiche Hügel, geschwungene Ufer mit Sandstränden, Berge mit Fels und Schnee, keine Kachelquadrate; Werkzeugleiste unten",
+  "notes": "Startmenü mit Weiterspielen (Name des Dorfes), vorherigem Spielstand, neuem Spiel und Code-Import; Landschaft schlanker",
   "models": [
     {
       "file": "m_badehaus.json",
