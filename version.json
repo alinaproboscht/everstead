@@ -1,7 +1,7 @@
 {
-  "build": 2026121799,
+  "build": 20261217100,
   "file": "everstead.html",
-  "notes": "Tiere bewegen sich: Kühe und Pferde wandern, grasen und drehen sich, Fohlen springen über die Koppel",
+  "notes": "Reitstall mit rundum geschlossener Koppel",
   "models": [
     {
       "file": "m_badehaus.json",

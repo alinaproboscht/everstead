@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="99">
-<meta name="everstead-build" content="2026121799">
+<meta name="everstead-update" content="100">
+<meta name="everstead-build" content="20261217100">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6665,6 +6665,17 @@ function stallHorses2(dt){const out=[];if(!aniReady('pferd')||!HGM.reitstall)ret
    const wy=P.yaw+Math.atan2(-Mb[2],Mb[0]);out.push(aniMat2('pferd',gx,gz,wy,P.pitch*(foal?.6:1),P.roll,foal?.17:.27,ly+P.bob))}}return out}
 // alte, fast starre Koppel-Pferde abschalten
 stallHorses=function(){return[]};
+
+// ===== U100: Reitstall mit rundum geschlossener Koppel =====
+var KOPPEL={x0:-.355,x1:.315,z0:-.395,z1:-.06};
+function koppelFence(){if(!S||!HG_ON)return;const col1=col('#7a5232'),col2=col('#8a6038');
+ for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall')continue;const Mb=b.M||hgMat(b),W2=lx=>lx,P=(lx,lz)=>[Mb[0]*lx+Mb[8]*lz+Mb[12],Mb[2]*lx+Mb[10]*lz+Mb[14]];
+  const K=KOPPEL,sides=[[[K.x0,K.z0],[K.x1,K.z0]],[[K.x0,K.z0],[K.x0,K.z1]],[[K.x1,K.z0],[K.x1,K.z1]]];
+  for(const[a,c]of sides){const A=P(a[0],a[1]),C=P(c[0],c[1]),L=Math.hypot(C[0]-A[0],C[1]-A[1]),n=Math.max(2,Math.round(L/.22)),ang=Math.atan2(C[0]-A[0],C[1]-A[1]);
+   for(let i=0;i<=n;i++){const x=A[0]+(C[0]-A[0])*i/n,z=A[1]+(C[1]-A[1])*i/n;BY=hgtAt(Math.floor(z)*W+Math.floor(x))*HS;box(TR(x,0,z,ang),.028,.17,.028,col1)}
+   for(let i=0;i<n;i++){const x=A[0]+(C[0]-A[0])*(i+.5)/n,z=A[1]+(C[1]-A[1])*(i+.5)/n,l=L/n;BY=hgtAt(Math.floor(z)*W+Math.floor(x))*HS;for(const y of[.065,.13])box(TR(x,y,z,ang),.014,.02,l+.01,col2)}}}
+ BY=0}
+{const _dc2=drawCarts;drawCarts=function(){const r=_dc2();try{koppelFence()}catch(e){console.warn(e)}return r}}
 
 })();
 </script>
