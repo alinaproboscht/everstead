@@ -1,7 +1,7 @@
 {
-  "build": 2026111285,
+  "build": 2026111486,
   "file": "everstead.html",
-  "notes": "Update 85: Bewohner stehen in der Originalhaltung der Figuren; saubere Beine im Stand; Bart, Haare und Kleidung sauber getrennt umgefärbt",
+  "notes": "Update 86: Zweite Frauenfigur (blaues Mieder, roter Rock); Gesichter und Hemden werden nicht mehr mit Haar- oder Hautfarbe überfärbt",
   "models": [
     {
       "file": "m_badehaus.json",
@@ -150,8 +150,13 @@
     },
     {
       "file": "m_pfrau.json",
-      "size": 2133125,
-      "sha": "9d4c52a3a67f"
+      "size": 2089284,
+      "sha": "db2deffeefa9"
+    },
+    {
+      "file": "m_pfrau2.json",
+      "size": 1418546,
+      "sha": "99dbc85b2e5f"
     },
     {
       "file": "m_picknick.json",
@@ -160,18 +165,18 @@
     },
     {
       "file": "m_pjunge.json",
-      "size": 2077148,
-      "sha": "ddebb480e458"
+      "size": 2047659,
+      "sha": "f94a81cebfe2"
     },
     {
       "file": "m_pmaedchen.json",
-      "size": 1344032,
-      "sha": "095e2d379b88"
+      "size": 1302761,
+      "sha": "8f6eda1a1cf8"
     },
     {
       "file": "m_pmann.json",
-      "size": 1965205,
-      "sha": "c72926831bf7"
+      "size": 1946979,
+      "sha": "ab522d2b85da"
     },
     {
       "file": "m_rathaus.json",
