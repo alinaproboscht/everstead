@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="113">
-<meta name="everstead-build" content="20261217113">
+<meta name="everstead-update" content="114">
+<meta name="everstead-build" content="20261217114">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6662,7 +6662,7 @@ function anPose(st,ph,ax,az){const u=st.s*.55+ph,v=st.s*.43+ph*1.3,dx=Math.cos(u
 function stallHorses2(dt){const out=[];if(!aniReady('pferd')||!HGM.reitstall2)return out;
  for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall2')continue;const Mb=b.M||hgMat(b),hd=herdOf(b),n=Math.min(6,hd.h+hd.f.length),C=[.275,.04],ax=.09,az=.27;
   for(let i=0;i<n;i++){const foal=i>=hd.h,ph=i*2.1+b.id*.37,st=anWalk('r'+b.id+':'+i,dt*(foal?1.25:1),ph),P=anPose(st,ph,ax*(.7+.3*(i%2)),az);
-   const lx=C[0]+P.ox,lz=C[1]+P.oz,gx=Mb[0]*lx+Mb[8]*lz+Mb[12],gz=Mb[2]*lx+Mb[10]*lz+Mb[14],ly=hgtAt(Math.floor(gz)*W+Math.floor(gx))*HS;
+   const lx=C[0]+P.ox,lz=C[1]+P.oz,gx=Mb[0]*lx+Mb[8]*lz+Mb[12],gz=Mb[2]*lx+Mb[10]*lz+Mb[14],ly=Math.max(hgtAt(Math.floor(gz)*W+Math.floor(gx))*HS,Mb[5]*-.152+Mb[13]);
    const wy=P.yaw+Math.atan2(-Mb[2],Mb[0]);out.push(aniMat2('pferd',gx,gz,wy,P.pitch*(foal?.6:1),P.roll,foal?.17:.27,ly+P.bob))}}return out}
 // alte, fast starre Koppel-Pferde abschalten
 stallHorses=function(){return[]};
