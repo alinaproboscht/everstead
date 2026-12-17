@@ -1,7 +1,7 @@
 {
-  "build": 20261217108,
+  "build": 20261217109,
   "file": "everstead.html",
-  "notes": "Landschaft: Felder anlegen (Bonus für Bauernhöfe); Übersicht nur noch auf Knopfdruck, sonst volle Spielfläche",
+  "notes": "Leuchtturm an der Küste als Tripo-Modell in realistischer Größe; schmalere Straßen (Pflaster, Feldweg, Trampelpfad), Plätze bleiben vollflächig",
   "models": [
     {
       "file": "m_badehaus.json",
