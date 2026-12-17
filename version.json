@@ -1,7 +1,7 @@
 {
-  "build": 2026121793,
+  "build": 2026121794,
   "file": "everstead.html",
-  "notes": "Erfolge mit Bronze/Silber/Gold, Dorfruhm-Stufen vom Weiler zur berühmten Stadt, Ruhm-Anzeige oben",
+  "notes": "Wetter (Regen, Schnee, Sturm, Hitze) und Naturgefahren mit Vorhersage und gemeinsamer Vorbereitung; Hinweis-Knöpfe neu angeordnet",
   "models": [
     {
       "file": "m_badehaus.json",

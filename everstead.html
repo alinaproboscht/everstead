@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="93">
-<meta name="everstead-build" content="2026121793">
+<meta name="everstead-update" content="94">
+<meta name="everstead-build" content="2026121794">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6460,6 +6460,63 @@ function achSheet(){const f=fameOf(),l=fameLvl(f),nx=FAME[l+1];const pct=nx?Math
 .fame-up{text-align:center;padding:10px}.fame-up>div{font-size:64px}.fame-up h3{margin:6px 0}`;document.head.appendChild(st)}
 setTimeout(()=>{try{S.ach=S.ach||{};const q=S.ach;const was=Object.keys(q).length;achCheck()}catch(e){console.warn(e)}},2200);
 {const _h=hourly;hourly=function(){_h();if(hod()%6===3)try{achCheck()}catch(e){}}}
+
+// ===== U94: Wetter & Naturgefahren mit Vorhersage und gemeinsamer Vorbereitung =====
+Object.assign(MOODLET,{gemeinsam:{i:'🤝',n:'Gemeinsam geschafft',v:9,h:36,e:'glueck'},regentag:{i:'🌧️',n:'Gemütlicher Regentag',v:2,h:8,e:'glueck'},hitzig:{i:'🥵',n:'Drückende Hitze',v:-6,h:24,e:'traurig'}});
+var FOODK=()=>FOODS();
+var HZ={
+ sturm:{i:'🌪️',n:'Herbststurm',s:[0,2],wx:'sturm',d:'Ein schwerer Sturm mit Böen und Starkregen.',
+  prep:[['🔨','Dächer & Läden sichern','10 Bretter',()=>(S.res.bretter||0)>=10,()=>evTake('bretter',10),.5],['🧺','Ernte & Vorräte festzurren','alle helfen mit',()=>true,()=>{for(const s of evAdults())s.n.e=Math.max(5,s.n.e-10)},.3],['🌳','Bäume am Weg zurückschneiden','5 Holz Arbeit',()=>true,()=>{S.res.holz=(S.res.holz||0)+5},.2]],
+  hit(u){const L=[];for(const k of['getreide','heu','holz','bretter']){const m=Math.floor((S.res[k]||0)*.25*u);if(m>0){S.res[k]-=m;L.push(`${m} ${RES[k]?RES[k][1]:k}`)}}return L.length?`Der Sturm hat ${L.join(', ')} fortgerissen.`:''}},
+ duerre:{i:'☀️',n:'Dürreperiode',s:[1],wx:'hitze',d:'Wochenlang kein Regen – Felder und Gärten leiden.',
+  prep:[['💧','Zisternen füllen','30 Taler',()=>S.res.taler>=30,()=>evPayT(30),.5],['🌾','Felder mit Stroh mulchen','10 Heu oder Getreide',()=>(S.res.heu||0)>=10||(S.res.getreide||0)>=10,()=>{if((S.res.heu||0)>=10)evTake('heu',10);else evTake('getreide',10)},.3],['🪣','Eimerkette vom Brunnen','braucht einen Brunnen',()=>S.b.some(b=>b.t==='brunnen'&&b.built>=1),()=>{},.25]],
+  hit(u){S.hzProd={t:['bauernhof','gemuese','garten','weinberg','olivenhain','olivenfarm','imker','viehhof','schafsfarm'],m:1-.45*u,until:hAbs()+96};return u>.05?`Die Höfe bringen ein paar Tage lang ${Math.round(45*u)} % weniger Ertrag.`:''}},
+ hochwasser:{i:'🌊',n:'Frühjahrshochwasser',s:[0],wx:'regen',d:'Schneeschmelze und Regen lassen die Bäche anschwellen.',
+  prep:[['🧱','Sandsäcke am Ufer','15 Holz',()=>(S.res.holz||0)>=15,()=>evTake('holz',15),.5],['📦','Vorräte auf den Dachboden','alle helfen mit',()=>true,()=>{for(const s of evAdults())s.n.e=Math.max(5,s.n.e-8)},.3],['⛏️','Gräben ausheben','20 Taler',()=>S.res.taler>=20,()=>evPayT(20),.2]],
+  hit(u){const L=[];for(const k of FOODK()){const m=Math.floor((S.res[k]||0)*.22*u);if(m>0){S.res[k]-=m;L.push(`${m} ${RES[k][1]}`)}}return L.length?`Das Wasser hat ${L.slice(0,4).join(', ')} verdorben.`:''}},
+ kaelte:{i:'❄️',n:'Bittere Kältewelle',s:[3],wx:'schnee',d:'Eisiger Ostwind – die Nächte werden klirrend kalt.',
+  prep:[['🪵','Brennholz einlagern','2 Holz je Bewohner',()=>(S.res.holz||0)>=S.p.length*2,()=>evTake('holz',S.p.length*2),.5],['🍲','Wärmestube öffnen','20 Taler, Taverne/Kirche/Rathaus',()=>S.res.taler>=20&&S.b.some(b=>['taverne','kirche','rathaus'].includes(b.t)&&b.built>=1),()=>evPayT(20),.3],['🧶','Decken verteilen','5 Tuch oder Wolle',()=>(S.res.tuch||0)>=5||(S.res.wolle||0)>=5,()=>{if((S.res.tuch||0)>=5)evTake('tuch',5);else evTake('wolle',5)},.25]],
+  hit(u){let n=0;for(const s of S.p){if(s.away)continue;if(rnd()<u)addM(s,'frieren');if(rnd()<.08*u&&!s.sick){s.sick=1;n++}}return u>.05?`Viele frieren${n?`, ${n} haben sich erkältet`:''}.`:''}},
+ hitze:{i:'🔥',n:'Hitzewelle',s:[1],wx:'hitze',d:'Glühende Hitze über dem Tal – gefährlich für Alte und Kinder.',
+  prep:[['⛱️','Schattensegel & Wasserstellen','15 Taler',()=>S.res.taler>=15,()=>evPayT(15),.5],['😴','Mittagsruhe ausrufen','alle ruhen mittags',()=>true,()=>{S.hzProd={t:'*',m:.9,until:hAbs()+24}},.3],['🍉','Kühles Obst verteilen','8 Obst oder Gemüse',()=>(S.res.obst||0)>=8||(S.res.gemuese||0)>=8,()=>{if((S.res.obst||0)>=8)evTake('obst',8);else evTake('gemuese',8)},.25]],
+  hit(u){let n=0;for(const s of S.p){if(s.away)continue;if(rnd()<u)addM(s,'hitzig');if((isKid(s)||ageOf(s)>60)&&rnd()<.12*u&&!s.sick){s.sick=1;n++}}return u>.05?`Die Hitze setzt allen zu${n?`, ${n} ${n>1?'brauchen':'braucht'} Pflege`:''}.`:''}}};
+function hzProt(h){return Math.min(.9,h.prep.reduce((a,i)=>a+HZ[h.k].prep[i][5],0))}
+function hzDaily(){const d=day();S.wxq=S.wxq||null;
+ // normales Wetter
+ if(!S.hz||S.hz.day!==d){const si=seasonIdx(),r=rnd();if(si===3&&r<.4)wxSet('schnee',10+rnd()*14);else if(si!==3&&r<(si===1?.1:.2))wxSet('regen',4+rnd()*10)}
+ // Gefahr eintreten lassen
+ if(S.hz&&S.hz.day===d){const h=S.hz,H=HZ[h.k],p=hzProt(h),u=Math.max(0,1-p);let r='';try{r=H.hit(u)}catch(e){console.warn(e)}wxSet(H.wx,20);
+  const ok=p>=.5;if(ok){for(const s of S.p)if(!s.away)addM(s,'gemeinsam');repAdd(2);cnt('wetter')}else for(const s of S.p)if(!s.away&&rnd()<.5)addM(s,'sorge');
+  const txt=`${H.i} ${H.n}: ${ok?'Dank guter Vorbereitung kam das Dorf glimpflich davon.':'Das Dorf war kaum vorbereitet.'} ${r||'Es gab keinen nennenswerten Schaden.'}`;log(txt);(S.chron=S.chron||[]).unshift({d,t:txt});toast(txt);S.hz=null;hzBadge();return}
+ // Vorhersage
+ if(!S.hz&&d>3&&rnd()<.14){const si=seasonIdx(),L=Object.entries(HZ).filter(([k,H])=>H.s.includes(si));if(L.length){const[k,H]=pick(L);S.hz={k,day:d+2+(rnd()<.5?1:0),prep:[]};const txt=`${H.i} Die Wetterkundige warnt: In ${S.hz.day-d} Tagen droht eine ${H.n}! Jetzt ist Zeit, sich vorzubereiten.`;log(txt);toast(txt);hzBadge()}}}
+function hzBadge(){let el=$('hzbtn');if(!el){el=document.createElement('button');el.id='hzbtn';el.onclick=e=>{e.stopPropagation();hzSheet()};document.body.appendChild(el)}const h=S.hz;el.hidden=!h;if(!h)return;const H=HZ[h.k],dd=h.day-day();el.innerHTML=`${H.i}<b>${dd<=0?'heute':dd===1?'morgen':`${dd} T.`}</b>`;el.classList.toggle('pulse',hzProt(h)<.5)}
+function hzSheet(){const h=S.hz;if(!h)return;const H=HZ[h.k],p=hzProt(h),dd=h.day-day();
+ const o=H.prep.map((x,i)=>{const done=h.prep.includes(i);return{l:`${done?'✅':x[0]} ${x[1]} · ${x[2]} · Schutz +${Math.round(x[5]*100)} %`,dis:done||!x[3](),f(){h.prep.push(i);try{x[4]()}catch(e){}evMood&&evMood('geholfen');log(`${x[0]} Vorbereitung auf die ${H.n}: ${x[1]}.`);hzBadge();hzSheet()}}});
+ sheet(`${H.i} ${H.n} in ${dd<=0?'wenigen Stunden':dd===1?'1 Tag':dd+' Tagen'} – ${H.d} Vorbereitung: ${Math.round(p*100)} %`,o)}
+// Produktion während Dürre/Mittagsruhe
+{const _lp=lvlProd;lvlProd=function(b){const v=_lp(b),z=S.hzProd;if(!z||hAbs()>z.until)return v;return (z.t==='*'||z.t.includes(b.t))?v*z.m:v}}
+{const _fd=festDaily;festDaily=function(){_fd();try{hzDaily()}catch(e){console.warn(e)}}}
+ACH.push(['wetter','⛈️','Wetterfest','gemeisterte Naturgefahren',()=>(S.cnt||{}).wetter||0,[1,4,10]]);
+// ---- Wetter-Darstellung: Regen, Schnee, Sturm, Hitzeflimmern ----
+function wxSet(k,h){S.wx={k,until:hAbs()+h};if(k==='regen')for(const s of S.p)if(!s.away&&rnd()<.3)addM(s,'regentag')}
+var WXP=[],WXL=0;
+function wxFrame(now){requestAnimationFrame(wxFrame);const cv=$('wxcv');if(!cv)return;const w=S&&S.wx&&hAbs()<S.wx.until&&!IM?S.wx.k:null,c=cv.getContext('2d');
+ if(!w){if(WXL){c.clearRect(0,0,cv.width,cv.height);WXL=0;cv.style.background=''}return}WXL=1;const dpr=Math.min(1.5,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const sp=Math.max(.3,Math.min(4,ui.speed||1)),n=w==='sturm'?260:w==='regen'?170:w==='schnee'?140:0;
+ cv.style.background=w==='sturm'?'linear-gradient(rgba(40,50,62,.38),rgba(40,50,62,.18))':w==='regen'?'linear-gradient(rgba(70,84,100,.22),rgba(70,84,100,.08))':w==='hitze'?'linear-gradient(rgba(255,170,60,.16),rgba(255,210,120,.05))':w==='schnee'?'linear-gradient(rgba(230,238,250,.22),rgba(230,238,250,.06))':'';
+ while(WXP.length<n)WXP.push({x:Math.random()*W,y:Math.random()*H,v:.6+Math.random()*.8,r:Math.random()*6});WXP.length=Math.min(WXP.length,n);
+ if(w==='regen'||w==='sturm'){const wind=w==='sturm'?7:1.5;c.strokeStyle=w==='sturm'?'rgba(200,215,230,.5)':'rgba(190,205,225,.45)';c.lineWidth=1.1;c.beginPath();for(const p of WXP){p.y+=14*p.v*(0.6+sp*.25);p.x+=wind*p.v;if(p.y>H){p.y=-10;p.x=Math.random()*W}if(p.x>W)p.x-=W;c.moveTo(p.x,p.y);c.lineTo(p.x-wind*1.6,p.y-12*p.v)}c.stroke();
+  if(w==='sturm'&&Math.random()<.004){c.fillStyle='rgba(255,255,240,.35)';c.fillRect(0,0,W,H)}}
+ else if(w==='schnee'){c.fillStyle='rgba(255,255,255,.85)';for(const p of WXP){p.r+=.02;p.y+=1.1*p.v*(0.6+sp*.2);p.x+=Math.sin(p.r)*.6;if(p.y>H){p.y=-6;p.x=Math.random()*W}c.beginPath();c.arc(p.x,p.y,1+p.v*1.4,0,7);c.fill()}}
+ else if(w==='hitze'){const t=now/1000;c.fillStyle='rgba(255,240,200,.05)';for(let i=0;i<6;i++){const y=H*(.55+i*.08)+Math.sin(t*2+i)*4;c.fillRect(0,y,W,3)}}}
+{const cv0=$('cv');if(cv0&&!$('wxcv')){const c=document.createElement('canvas');c.id='wxcv';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:background 2s';cv0.parentNode.insertBefore(c,($('ov')||cv0).nextSibling)}requestAnimationFrame(wxFrame)}
+{const st=document.createElement('style');st.textContent=`#hzbtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 268px);z-index:40;border:0;border-radius:22px;padding:8px 12px;font-size:20px;background:#fde8e0;box-shadow:0 3px 12px rgba(0,0,0,.25)}#hzbtn b{font-size:13px;margin-left:4px}#hzbtn.pulse{animation:evp 1.2s infinite}`;document.head.appendChild(st)}
+setTimeout(()=>{try{hzBadge()}catch(e){}},1700);
+// Hinweis-Knöpfe gesammelt oben links neben der Werkzeugleiste statt darüber
+{const st=document.createElement('style');st.textContent=`#badges{position:fixed;left:calc(env(safe-area-inset-left,0px) + 92px);top:calc(env(safe-area-inset-top,0px) + 66px);display:flex;gap:8px;z-index:40;pointer-events:none;flex-wrap:wrap;max-width:60vw}body.hasbadges #feed{top:56px!important}#badges>button{position:static!important;pointer-events:auto;font-size:18px!important;padding:6px 11px!important}`;document.head.appendChild(st);
+ const sync=()=>{let c=$('badges');if(!c){c=document.createElement('div');c.id='badges';document.body.appendChild(c)}const hud=$('hud');if(hud){const r=hud.getBoundingClientRect();c.style.top=(r.bottom+8)+'px'}const tl=$('tools');if(tl){const r=tl.getBoundingClientRect();if(r.width&&r.width<140&&r.left<60)c.style.left=(r.right+10)+'px';else c.style.left='12px'}
+  for(const id of['evbtn','hzbtn','fbtn','wbtn']){const b=$(id);if(b&&b.parentNode!==c)c.appendChild(b)}document.body.classList.toggle('hasbadges',[...c.children].some(b=>!b.hidden))};setInterval(sync,1000);setTimeout(sync,1800)}
 
 })();
 </script>
