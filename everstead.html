@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="101">
-<meta name="everstead-build" content="20261217101">
+<meta name="everstead-update" content="102">
+<meta name="everstead-build" content="20261217102">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -2998,11 +2998,11 @@ function buildChunk(cx,cy){const k=cy*chN()+cx;let bt=CHB[k];if(!bt){bt=CHB[k]=n
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x,t=S.map[i],v=hashf(x,y,0),rd=plazaRd(i);let c;const water=t===3;
   if(rd===3&&!water)c=col(roadCol(rd));else if(water)c=col(isSeaT(i)?seaColor(i):hgtAt(i)<0?'#3f7aa6':'#4a86b0');else if(t===1)c=col('#456f34');else if(t===2)c=col(hgtAt(i)>=6?'#eef1f3':hgtAt(i)>=5?'#b9bab8':hgtAt(i)>=2?'#8a857b':'#6f7d55');else if(t===4)c=col((x+y)%2?'#c9b25a':'#b5b04e');else if(t===5)c=col('#e3d3a4');else if(t===6)c=col(['#4b7333','#486f31','#4f7735'][(v*3)|0]);
   else c=col(hgtAt(i)>0?['#45692f','#42652e','#486d31'][(v*3)|0]:['#4b7333','#486f31','#4f7735'][(v*3)|0]);
-  const ty=topY(i);if(water&&!rd&&isSeaT(i))seaTile(x,y,ty);else if(water&&!rd)quad([x,ty,y],[x+1,ty,y],[x+1,ty,y+1],[x,ty,y+1],c,-1,[x+.5,ty-1,y+.5]);else gq(x,y,x+1,y+1,ty,c);
+  const ty=topY(i);if(water&&!rd&&isSeaT(i)){seaTile(x,y,ty);if(SMOOTHT)smoothTile(x,y,i,ty,c)}else if(water&&!rd){quad([x,ty,y],[x+1,ty,y],[x+1,ty,y+1],[x,ty,y+1],c,-1,[x+.5,ty-1,y+.5]);if(SMOOTHT)smoothTile(x,y,i,ty,c)}else if(SMOOTHT&&!water)smoothTile(x,y,i,ty,c);else gq(x,y,x+1,y+1,ty,c);
   if(rd&&rd<3&&!water){const wd=rd===1?.3:.46,rc=col(roadCol(rd)),cx=x+.5,cz=y+.5;gq(cx-wd/2,cz-wd/2,cx+wd/2,cz+wd/2,ty+.004,rc);
    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if(!S.road[j])continue;
     if(dx)gq(dx>0?cx:x,cz-wd/2,dx>0?x+1:cx,cz+wd/2,ty+.004,rc);else gq(cx-wd/2,dy>0?cz:y,cx+wd/2,dy>0?y+1:cz,ty+.004,rc)}}
-  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx,ny2=topY(j);if(ny2>=ty-.001)continue;
+  if(!SMOOTHT||water)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx,ny2=topY(j);if(ny2>=ty-.001)continue;
    const ex=dx===1?x+1:dx===-1?x:null,ez=dy===1?y+1:dy===-1?y:null,p1=ex!=null?[ex,ty,y]:[x,ty,ez],p2=ex!=null?[ex,ty,y+1]:[x+1,ty,ez];const slope=!water&&S.map[j]!==3&&hgtAt(i)>=2&&!S.road[i]&&!S.road[j]&&!occ[j]?Math.min(.95,(ty-ny2)*1.15):0;const q2=[p2[0]+dx*slope,ny2+.002,p2[2]+dy*slope],q1=[p1[0]+dx*slope,ny2+.002,p1[2]+dy*slope];
    const big=ty-ny2>.15,fall=water&&S.map[j]===3&&big;const cc=fall?col('#e8f6fb'):slope?col(hgtAt(i)>=5?['#b9b6b0','#aaa69e'][(x+y)%2]:['#7f8a68','#748060','#8a8a72'][(x+y)%3]):big?col(['#8a8274','#7d766a','#958c7c'][(x+y)%3]):col('#7a6a48');
    if(slope){const v1=[p1[0],ny2,p1[2]],v2=[p2[0],ny2,p2[2]];quad(p1,p2,v2,v1,col('#6f6a60'),0,[x+.5-dx*.5,ty-.5,y+.5-dy*.5])}
@@ -3010,7 +3010,7 @@ function buildChunk(cx,cy){const k=cy*chN()+cx;let bt=CHB[k];if(!bt){bt=CHB[k]=n
   if(!water&&rd&&rd<3){for(let q=0;q<4;q++){const ax=q&1,az=q>>1;TUF.push([x+.04+ax*.92*(1-.2*hashf(x,y,q+150)),y+.04+az*.92*(1-.2*hashf(x,y,q+160)),ty,.7,q])}}
   if(!water&&!rd&&!occ[i]&&(t===0||t===6||t===1||t===4&&false)){const n=t===1?8:t===6?16:26;for(let q=0;q<n;q++)TUF.push([x+.03+.94*hashf(x,y,q+120),y+.03+.94*hashf(x,y,q+135),ty,.55+.45*hashf(x,y,q+170),q]);
    if(t===0){const cl=hashf(x>>2,y>>2,321);if(cl>.45){const fc=WILDF[(hashf(x>>2,y>>2,322)*WILDF.length)|0],nf=((cl-.45)*14)|0;for(let q=0;q<nf;q++)TUF.push([x+.05+.9*hashf(x,y,q+400),y+.05+.9*hashf(x,y,q+420),ty,.7+.4*hashf(x,y,q+440),-1-q,q%3?fc:WILDF[(q*7+x)%WILDF.length]])}}}
-  if(water||rd)continue;BY=ty;
+  if(water||rd)continue;BY=SMOOTHT?smH(x+.5,y+.5):ty;
   if(t===1&&S._coast&&y<18&&x>=17){for(let k=0;k<2;k++)TRQ.push([1,x+.25+.5*hashf(x,y,k+1),y+.25+.5*hashf(x,y,k+7),1.1+.4*hashf(x,y,k+3),0,ty])}
   else if(t===1){for(let k=0;k<2;k++)TRQ.push([0,x+.25+.5*hashf(x,y,k+1),y+.25+.5*hashf(x,y,k+7),.9+.5*hashf(x,y,k+3),hashf(x,y,k+11)<.6,ty])}
   if(t===2&&S._coast&&x===27+OXv()&&y===4)lighthouse(x+.5,y+.5);
@@ -3023,7 +3023,7 @@ function buildChunk(cx,cy){const k=cy*chN()+cx;let bt=CHB[k];if(!bt){bt=CHB[k]=n
   if(t===0&&!occ[i]&&!S.road[i]){const nr=[[1,0],[-1,0],[0,1],[0,-1]].find(([a,b2])=>{const j=(y+b2)*W+x+a;return S.road[j]>=2&&S.map[j]!==3});
    if(nr&&(x*7+y*13)%5===0){const lx=x+.5+nr[0]*.42,lz=y+.5+nr[1]*.42;box(TR(lx,0,lz),.025,.34,.025,col('#2f2a26'));box(TR(lx,.34,lz),.06,.07,.06,col('#ffd27a'),1);prism(TR(lx,.41,lz),.08,.04,.08,col('#2f2a26'));LAMPS.push([lx,ty,lz,i])}}
   BY=0}
- G.up();treeBatches(k,TRQ);G=bt;CHT[k]=TUF;if(CHG[k]){if(GL_OK)gl.deleteBuffer(CHG[k].buf);CHG[k]=null}}
+ if(SMOOTHT){for(const q of TRQ)q[5]=smH(q[1],q[2]);for(const q of TUF)q[2]=smH(q[0],q[1])}G.up();treeBatches(k,TRQ);G=bt;CHT[k]=TUF;if(CHG[k]){if(GL_OK)gl.deleteBuffer(CHG[k].buf);CHG[k]=null}}
 // U58: Baeume je Chunk in voller und leichter Fassung (Ferne + Schatten)
 const CHTF=[],CHTL=[];
 function tree3L(x,z,s,kind){if(kind)cone(TR(x,.06*s,z),.21*s,.5*s,5,col('#33633a'));else cyl(TR(x,.11*s,z),.18*s,.13*s,.22*s,5,col('#447f3d'))}
@@ -6711,6 +6711,52 @@ function harborPiers(){const wood=col('#7a5a36'),dk=col('#4a3420');for(const b o
    BY=0;for(let i=0;i<=3;i++){const u=(rr-.5+i/3*(L-rr+.5));for(const sd of[-1,1]){const x=x0+dx*u+dz*sd*.085,z=z0+dz*u-dx*sd*.085;cyl(TR(x,-.12,z),.018,.018,.2,6,dk)}}
    const xe=x0+dx*L,ze=z0+dz*L;cyl(TR(xe+dz*.1,.04,ze-dx*.1),.014,.014,.05,6,dk)}}BY=0}
 {const _dc3=drawCarts;drawCarts=function(){const r=_dc3();try{harborPiers()}catch(e){console.warn(e)}return r}}
+
+// ===== U102: Natürliche Landschaft – weiche Hügel, geschwungene Ufer, Sandstrände, schroffe Berge statt Quadrate =====
+var SMOOTHT=1,SUBD=3,WATERBED=.34;
+const isW=i=>S.map[i]===3&&!S.road[i];
+function pinT(i){return !isW(i)&&(!!occ[i]||(S.road[i]>0))}
+var VHC=null,VAC=null,VHK='';
+function vHraw(vx,vy){let pm=-1e9,anyPin=false;for(const[a,b]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a;if(pinT(i)){anyPin=true;pm=Math.max(pm,topY(i))}}if(anyPin)return pm;
+ const WT=[1,3,3,1];let sw=0,sh=0;for(let q=0;q<4;q++)for(let r=0;r<4;r++){const a=vx-2+r,b=vy-2+q;if(a<0||b<0||a>=W||b>=H)continue;const i=b*W+a,ty=topY(i),w=WT[q]*WT[r];sh+=(isW(i)?ty-WATERBED-(isSeaT(i)?Math.min(.4,((DEPTH&&DEPTH[i])||1)*.08):0):ty)*w;sw+=w}return sw?sh/sw:0}
+function vAraw(vx,vy){let pin=false,w=0,m=0;for(const[x,y]of[[vx-1,vy-1],[vx,vy-1],[vx-1,vy],[vx,vy]]){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(pinT(i))pin=true;if(isW(i))w=1;if(S.map[i]===2)m=Math.max(m,hgtAt(i)>=2?1:.5)}if(pin)return 0;return Math.max(w*.09,m*.16,.025)}
+function vCache(){const n=(W+1)*(H+1);if(!VHC||VHC.length!==n){VHC=new Float32Array(n);VAC=new Float32Array(n)}for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){VHC[y*(W+1)+x]=vHraw(x,y);VAC[y*(W+1)+x]=vAraw(x,y)}}
+function vH(vx,vy){vx=Math.max(0,Math.min(W,vx));vy=Math.max(0,Math.min(H,vy));return VHC?VHC[vy*(W+1)+vx]:vHraw(vx,vy)}
+function vAmp(vx,vy){vx=Math.max(0,Math.min(W,vx));vy=Math.max(0,Math.min(H,vy));return VAC?VAC[vy*(W+1)+vx]:vAraw(vx,vy)}
+{const _bt2=buildTerrain;buildTerrain=function(){try{vCache()}catch(e){console.warn(e)}return _bt2.apply(this,arguments)}}
+{const _ud=updateDirty;updateDirty=function(){try{vCache()}catch(e){console.warn(e)}return _ud.apply(this,arguments)}}
+function smNoise(x,z){const n=(a,b)=>{const ix=Math.floor(a),iz=Math.floor(b),fx=a-ix,fz=b-iz,h=(p,q)=>{let t=(p*374761393+q*668265263+(S?S.seed:1)*97)|0;t=Math.imul(t^(t>>>13),1274126177);return((t^(t>>>16))>>>0)/4294967296},sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz);return h(ix,iz)*(1-sx)*(1-sz)+h(ix+1,iz)*sx*(1-sz)+h(ix,iz+1)*(1-sx)*sz+h(ix+1,iz+1)*sx*sz};return n(x*1.7,z*1.7)*.6+n(x*4.3+11,z*4.3+7)*.4-.5}
+function smH(x,z){const vx=Math.floor(x),vz=Math.floor(z),fx=x-vx,fz=z-vz;const h00=vH(vx,vz),h10=vH(vx+1,vz),h01=vH(vx,vz+1),h11=vH(vx+1,vz+1),a00=vAmp(vx,vz),a10=vAmp(vx+1,vz),a01=vAmp(vx,vz+1),a11=vAmp(vx+1,vz+1);
+ const sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz),h=(h00*(1-sx)+h10*sx)*(1-sz)+(h01*(1-sx)+h11*sx)*sz,am=(a00*(1-fx)+a10*fx)*(1-fz)+(a01*(1-fx)+a11*fx)*fz;return h+smNoise(x,z)*am*2}
+// Wasserspiegel und Wassernähe je Kachel
+function wlOf(x,y){let wl=null,sea=false,col0=null;for(let b=y-1;b<=y+1;b++)for(let a=x-1;a<=x+1;a++){if(a<0||b<0||a>=W||b>=H)continue;const j=b*W+a;if(!isW(j))continue;const t=topY(j);if(wl==null||t>wl){wl=t;sea=isSeaT(j);col0=j}}return wl==null?null:{wl,sea,j:col0}}
+function tileRGB(i){const t=S.map[i],x=i%W,y=(i/W)|0,h=hgtAt(i),n=smNoise(x*.35,y*.35);const rd=plazaRd(i);if(rd===3)return hex(roadCol(3));
+ if(t===3)return hex('#cdb98a');if(t===1)return mixc(hex('#3f6a30'),hex('#4a7536'),n+.5);if(t===2)return h>=6?hex('#eef1f3'):h>=5?hex('#b9bab8'):h>=2?mixc(hex('#8a857b'),hex('#7a7468'),n+.5):hex('#6f7d55');if(t===4)return hex('#bfae58');if(t===5)return hex('#e3d3a4');
+ return mixc(hex(h>0?'#45692f':'#4b7333'),hex(h>0?'#4d7334':'#56803a'),n+.5)}
+var HEXC={};function hex(h){return HEXC[h]||(HEXC[h]=[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255])}
+function mixc(a,b,t){t=Math.max(0,Math.min(1,t));return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+// weiche Farbmischung zwischen Kachelmitten (keine Kachelkanten mehr sichtbar)
+function blendRGB(px,pz,ci){const cx=px-.5,cz=pz-.5,x0=Math.floor(cx),z0=Math.floor(cz),fx=cx-x0,fz=cz-z0;const own=tileRGB(ci),ownP=plazaRd(ci)===3||S.map[ci]===4;if(ownP)return own;
+ const g=(a,b)=>{if(a<0||b<0||a>=W||b>=H)return own;const j=b*W+a;if(plazaRd(j)===3||S.map[j]===4)return own;return isW(j)?own:tileRGB(j)};
+ const c00=g(x0,z0),c10=g(x0+1,z0),c01=g(x0,z0+1),c11=g(x0+1,z0+1);return mixc(mixc(c00,c10,fx),mixc(c01,c11,fx),fz)}
+var SAND=hex('#e6d3a0'),WSAND=hex('#c9b27c'),ROCK=hex('#8b8478'),ROCK2=hex('#6f6a60');
+function smoothTile(x,y,i,ty,c){const N=SUBD,P=[],C=[],NM=[],W0=wlOf(x,y),near=!!W0,t=S.map[i],pin=pinT(i),wt=isW(i);
+ for(let b=0;b<=N;b++)for(let a=0;a<=N;a++){const px=x+a/N,pz=y+b/N,h=smH(px,pz),e=.06,hx=smH(px+e,pz)-smH(px-e,pz),hz=smH(px,pz+e)-smH(px,pz-e);let nx=-hx/(2*e),nz=-hz/(2*e),l=Math.hypot(nx,1,nz);const n=[nx/l,1/l,nz/l];
+  let rgb=pin?tileRGB(i):blendRGB(px,pz,i);
+  if(!pin&&t!==1){if(near){const dh=h-W0.wl,sn=smNoise(px*2.2,pz*2.2)*.05;const sand=1-Math.max(0,Math.min(1,(dh-.22-sn)/.14));if(sand>0)rgb=mixc(rgb,dh<.03?WSAND:SAND,sand)}
+   const steep=1-n[1];if(steep>.12&&t!==4)rgb=mixc(rgb,h>1.4?ROCK:ROCK2,Math.min(1,(steep-.12)*3.2))}
+  if(!pin&&t===2&&hgtAt(i)>=5)rgb=mixc(rgb,hex('#f2f4f6'),Math.min(1,Math.max(0,(h-1.75)*2)));
+  P.push([px,h,pz]);NM.push(n);C.push([rgb[0],rgb[1],rgb[2],c[3]==null?1:c[3]])}
+ const idx=(a,b)=>b*(N+1)+a;for(let b=0;b<N;b++)for(let a=0;a<N;a++){const q=[idx(a,b),idx(a+1,b),idx(a+1,b+1),idx(a,b+1)];for(const k of[0,1,2,0,2,3]){const v=q[k];G.v(P[v][0],P[v][1],P[v][2],NM[v][0],NM[v][1],NM[v][2],C[v],0)}}
+ // Wasserfläche über Uferkacheln, damit das Wasser natürlich an den Hang läuft
+ if(near&&!pin&&!wt){let lo=1e9;for(const p of P)lo=Math.min(lo,p[1]);if(lo<W0.wl+.001){const wl=W0.wl,cc=W0.sea?(()=>{const v=seaRGB(.6);return[v[0],v[1],v[2],1]})():col(hgtAt(W0.j)<0?'#3f7aa6':'#4a86b0');const Q=[[x,wl,y],[x+1,wl,y],[x+1,wl,y+1],[x,wl,y+1]];for(const k of[0,1,2,0,2,3])G.v(Q[k][0],Q[k][1],Q[k][2],0,1,0,cc,-1)}}}
+// Wassertiefe unter Wasserkacheln: Kachel-Wasser liegt weiter auf ty; Seegrund wird über die Hänge sichtbar
+
+// ===== Werkzeugleiste unten statt links =====
+{const st=document.createElement('style');st.textContent=`#tools{left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;transform:translateX(-50%);flex-direction:row!important;max-width:calc(100% - 20px);max-height:none!important;overflow-x:auto;overflow-y:hidden!important;gap:6px!important;padding:6px;border-radius:20px;background:rgba(20,26,40,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}#tools button{flex:0 0 auto;width:62px!important;height:58px!important}
+#modehint{left:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}#queue{left:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}#ctxbar{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important}#againb{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
+@media (max-width:600px){#tools button{width:54px!important;height:52px!important}#tools button small{font-size:.58rem!important}}`;document.head.appendChild(st)}
 
 })();
 </script>

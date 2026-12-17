@@ -1,7 +1,7 @@
 {
-  "build": 20261217101,
+  "build": 20261217102,
   "file": "everstead.html",
-  "notes": "Neue Modelle: Krämerladen, Handelskontor, Hafen mit Anlegestegen, Lieferdienst, neuer Pferdereitstall; Schiffe, Segelboote und Kutschen als 3D-Modelle je nach Art",
+  "notes": "Natürliche Landschaft: weiche Hügel, geschwungene Ufer mit Sandstränden, Berge mit Fels und Schnee, keine Kachelquadrate; Werkzeugleiste unten",
   "models": [
     {
       "file": "m_badehaus.json",
