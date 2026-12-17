@@ -1,7 +1,7 @@
 {
-  "build": 20261217100,
+  "build": 20261217101,
   "file": "everstead.html",
-  "notes": "Reitstall mit rundum geschlossener Koppel",
+  "notes": "Neue Modelle: Krämerladen, Handelskontor, Hafen mit Anlegestegen, Lieferdienst, neuer Pferdereitstall; Schiffe, Segelboote und Kutschen als 3D-Modelle je nach Art",
   "models": [
     {
       "file": "m_badehaus.json",
@@ -317,6 +317,46 @@
       "file": "m_musikhaus.json",
       "size": 1033269,
       "sha": "480a698be96e"
+    },
+    {
+      "file": "m_kraemer.json",
+      "size": 1063741,
+      "sha": "328cff3bdb39"
+    },
+    {
+      "file": "m_kontor.json",
+      "size": 1075781,
+      "sha": "f4a3b25637eb"
+    },
+    {
+      "file": "m_schiff.json",
+      "size": 1089243,
+      "sha": "999e293a5d50"
+    },
+    {
+      "file": "m_kutsche.json",
+      "size": 1060917,
+      "sha": "a6fc63c7d2c6"
+    },
+    {
+      "file": "m_hafen.json",
+      "size": 1035645,
+      "sha": "49232843f798"
+    },
+    {
+      "file": "m_segelboot.json",
+      "size": 997097,
+      "sha": "86f2b2bcc6ef"
+    },
+    {
+      "file": "m_lieferdienst.json",
+      "size": 1098901,
+      "sha": "39d397f025f5"
+    },
+    {
+      "file": "m_reitstall2.json",
+      "size": 1045479,
+      "sha": "8095cf3cff4d"
     }
   ]
 }

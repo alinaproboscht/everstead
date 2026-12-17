@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="100">
-<meta name="everstead-build" content="20261217100">
+<meta name="everstead-update" content="101">
+<meta name="everstead-build" content="20261217101">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -2012,9 +2012,10 @@ function ship3(x,z,ry,s,sail,prog){prog=prog==null?1:prog;const T=(a,y,b,r2,rx,r
  if(prog<1){for(let i=0;i<7;i++){const zz=-.4*s+i*.13*s;if(i/7>prog*1.4)continue;box(T(0,0,zz,0,0,0),.02*s,.12*s,.02*s,col('#a07a4a'));for(const sd of[-1,1])box(T(sd*.07*s,.06*s,zz,0,0,sd*.6),.02*s,.12*s,.02*s,col('#a07a4a'))}box(T(0,0,0),.03*s,.03*s,.9*s,dk);if(prog<.6)return}
  box(T(0,-.06*s,0),.22*s,.1*s,.78*s,wood);box(T(0,-.02*s,.42*s,0,.3),.18*s,.07*s,.14*s,wood);box(T(0,.04*s,-.32*s),.2*s,.1*s,.18*s,dk);box(T(0,.04*s,0),.2*s,.01*s,.6*s,col('#a07a4a'));
  if(prog<1)return;cyl(T(0,0,.02*s),.012*s,.01*s,.75*s,6,dk);box(T(0,.5*s,.02*s),.32*s,.012*s,.012*s,dk);box(T(0,.22*s,.04*s),.3*s,.28*s,.01*s,col(sail||'#f4efe4'));box(T(0,.3*s,.045*s),.3*s,.05*s,.006*s,col('#a8323a'));box(T(.03*s,.73*s,.02*s),.06*s,.035*s,.004*s,col('#c9a24a'))}
+function portDir(at){const z=szOf(at.t);for(let r=1;r<=4;r++)for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=Math.floor(at.x+(z-1)/2+.5)+a*(r+(a>0?Math.floor((z-1)/2):0)),y=Math.floor(at.y+(z-1)/2+.5)+c*(r+(c>0?Math.floor((z-1)/2):0));if(x>=0&&y>=0&&x<W&&y<H&&S.map[y*W+x]===3)return[a,c,r+.6*(z-1)]}return[0,1,1]}
 function drawShips3D(){if(!S.ships||!S.ships.length)return;const port=S.b.find(b=>BT[b.t].port&&b.built>=1),yard=S.b.find(b=>BT[b.t].shipyard&&b.built>=1);let k=0;
- for(const sh of S.ships){const at=sh.state==='building'?yard:(sh.state==='dock'?(port||yard):null);if(!at)continue;let dx=0,dz=1;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=at.x+a,y=at.y+c;if(x>=0&&y>=0&&x<W&&y<H&&S.map[y*W+x]===3){dx=a;dz=c;break}}
-  const o=sh.state==='building'?0:(k++)*.55-.3,x=at.x+.5+dx*1.1+dz*o,z=at.y+.5+dz*1.1-dx*o;BY=0;ship3(x,z,Math.atan2(dz,dx)+Math.PI/2,{hulk:1.15,karavelle:.85,handel_k:.8,krieg:1.25,luxus:1.2}[sh.type]||1,{karavelle:'#f4efe4',krieg:'#a8323a',luxus:'#f8f2e2'}[sh.type]||'#ece0c4',sh.state==='building'?sh.prog:1)}
+ for(const sh of S.ships){const at=sh.state==='building'?yard:(sh.state==='dock'?(port||yard):null);if(!at)continue;const PD=portDir(at),dx=PD[0],dz=PD[1],rr=PD[2];
+  const o=sh.state==='building'?0:(k++)*.55-.3,x=at.x+.5+dx*(rr+.25)+dz*o,z=at.y+.5+dz*(rr+.25)-dx*o;BY=0;ship3(x,z,Math.atan2(dz,dx)+Math.PI/2,{hulk:1.15,karavelle:.85,handel_k:.8,krieg:1.25,luxus:1.2}[sh.type]||1,{karavelle:'#f4efe4',krieg:'#a8323a',luxus:'#f8f2e2'}[sh.type]||'#ece0c4',sh.state==='building'?sh.prog:1)}
  for(const c of S.carts){if(c.kind!=='exp'||c.state==='away')continue;const sh=S.ships.find(s=>s.id===c.ship);ship3(c.x,c.y,c.hd||0,sh&&sh.type==='hulk'?1.15:.95,'#f4efe4',1)}}
 
 // ===== Schritt 7: Lebendige Welt =====
@@ -6575,7 +6576,7 @@ function keyHelp(){infoSheet(`<h3>⌨️ Tastenkürzel</h3><table class="kh">${[
 .kh{width:100%;border-collapse:collapse}.kh td{padding:5px 4px;border-bottom:1px solid rgba(0,0,0,.08)}.kh kbd{background:#f2ead8;border:1px solid #d8c8a0;border-radius:6px;padding:2px 6px;font-family:inherit;font-size:13px;white-space:nowrap}`;document.head.appendChild(st)}
 
 // ===== U97: neue GLB-Modelle – Musikhaus, Reitstall, Leuchtturm, Kühe und Pferde =====
-Object.assign(MDEF,{musikhaus:{sc:.94,vs:1.15},reitstall:{sc:.94,vs:1.1},leuchtturm:{sc:.62,vs:1}});for(const k of['musikhaus','reitstall','leuchtturm'])if(!GLBK.includes(k))GLBK.push(k);
+Object.assign(MDEF,{musikhaus:{sc:.94,vs:1.15},reitstall:{k:'reitstall2',sc:.94,vs:1.1},reitstall2:{sc:.94,vs:1.1},leuchtturm:{sc:.62,vs:1}});for(const k of['musikhaus','reitstall2','leuchtturm'])if(!GLBK.includes(k))GLBK.push(k);
 // Leuchtturm als neues Bauwerk am Ufer
 BT.leuchtturm={n:'Leuchtturm',i:'🗼',nearW:1,unique:1,def:{f:'rund',fl:2},cost:{bretter:20,taler:150},bh:12,cat:'sonst',d:'Weist Booten und Schiffen den Weg. Fischerei, Fischlokal, Bootsbauerei und Werft arbeiten 15 % besser, und nachts leuchtet das Feuer über dem Wasser. Am Ufer bauen.'};
 {const _lp=lvlProd;lvlProd=function(b){const v=_lp(b);return ['fischerei','fischlokal','bootsbauer','werft'].includes(b.t)&&S.b.some(x=>x.t==='leuchtturm'&&x.built>=1)?v*1.15:v}}
@@ -6591,8 +6592,8 @@ function aniMat(k,x,z,a,len,y){const H=HGM[k],ex=H.mx[0]-H.mn[0],ez=H.mx[2]-H.mn
  return{M:[c,0,-sn,0, 0,s,0,0, sn,0,c,0, x-(mx*c+mz*sn),y,z-(-mx*sn+mz*c),1]}}
 // Pferde auf der Koppel des Reitstall-Modells – grasen und laufen langsam umher
 function stallHorses(){const out=[];if(!aniReady('pferd'))return out;const t=(S.t||0)/600;
- for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall')continue;const Mb=b.M||hgMat(b),hd=herdOf(b),PT=[[-.14,-.22,.2],[.08,-.16,1.7],[-.02,-.3,3.6],[-.22,-.12,5.1],[.12,-.28,2.4],[-.08,-.1,4.4]],n=Math.min(6,hd.h+hd.f.length),pts=PT.slice(0,n);
-  pts.forEach(([px,pz,ph],i)=>{const foal=i>=hd.h;const wx=px+Math.sin(t*.7+ph)*.035,wz=pz+Math.cos(t*.5+ph*1.3)*.025;const H=HGM.reitstall;if(!H)return;
+ for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall2')continue;const Mb=b.M||hgMat(b),hd=herdOf(b),PT=[[-.14,-.22,.2],[.08,-.16,1.7],[-.02,-.3,3.6],[-.22,-.12,5.1],[.12,-.28,2.4],[-.08,-.1,4.4]],n=Math.min(6,hd.h+hd.f.length),pts=PT.slice(0,n);
+  pts.forEach(([px,pz,ph],i)=>{const foal=i>=hd.h;const wx=px+Math.sin(t*.7+ph)*.035,wz=pz+Math.cos(t*.5+ph*1.3)*.025;const H=HGM.reitstall2;if(!H)return;
    const gx=Mb[0]*wx+Mb[8]*wz+Mb[12],gz=Mb[2]*wx+Mb[10]*wz+Mb[14],yy=hgtAt(Math.floor(gz)*W+Math.floor(gx))*HS;out.push(aniMat('pferd',gx,gz,ph+Math.sin(t*.3+i)*.8+ANIDEF.pferd.off,foal?.17:.27,yy))})}return out}
 {const _mi=mkItems;mkItems=function(){const base=_mi(),o=Object.assign({},base);try{const add=(k,it)=>{it._ani=1;o[k]=(o[k]===base[k]?(base[k]||[]).slice():o[k]||[]);o[k].push(it)};
   for(const L of[ANIS,ANID])for(const[k,x,z,a,len,y]of L)if(HGM[k])add(k,aniMat(k,x,z,a+ANIDEF[k].off,len,y));for(const it of stallHorses())add('pferd',it)}catch(e){console.warn(e)}return o}}
@@ -6658,8 +6659,8 @@ function anPose(st,ph,ax,az){const u=st.s*.55+ph,v=st.s*.43+ph*1.3,dx=Math.cos(u
   ANID.forEach(([k,x,z,a,len,y])=>{if(HGM[k])add(k,aniMat2(k,x,z,a,0,Math.sin(ANCLK*8+x)*.03,len,y+Math.abs(Math.sin(ANCLK*8+x))*.006))});
   for(const it of stallHorses2(dt))add('pferd',it)}catch(e){console.warn(e)}return o}}
 // Pferde auf der Reitstall-Koppel laufen frei innerhalb des Zauns
-function stallHorses2(dt){const out=[];if(!aniReady('pferd')||!HGM.reitstall)return out;
- for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall')continue;const Mb=b.M||hgMat(b),hd=herdOf(b),n=Math.min(6,hd.h+hd.f.length),C=[-.05,-.21],ax=.15,az=.09;
+function stallHorses2(dt){const out=[];if(!aniReady('pferd')||!HGM.reitstall2)return out;
+ for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall2')continue;const Mb=b.M||hgMat(b),hd=herdOf(b),n=Math.min(6,hd.h+hd.f.length),C=[.275,.04],ax=.09,az=.27;
   for(let i=0;i<n;i++){const foal=i>=hd.h,ph=i*2.1+b.id*.37,st=anWalk('r'+b.id+':'+i,dt*(foal?1.25:1),ph),P=anPose(st,ph,ax*(.7+.3*(i%2)),az);
    const lx=C[0]+P.ox,lz=C[1]+P.oz,gx=Mb[0]*lx+Mb[8]*lz+Mb[12],gz=Mb[2]*lx+Mb[10]*lz+Mb[14],ly=hgtAt(Math.floor(gz)*W+Math.floor(gx))*HS;
    const wy=P.yaw+Math.atan2(-Mb[2],Mb[0]);out.push(aniMat2('pferd',gx,gz,wy,P.pitch*(foal?.6:1),P.roll,foal?.17:.27,ly+P.bob))}}return out}
@@ -6667,15 +6668,49 @@ function stallHorses2(dt){const out=[];if(!aniReady('pferd')||!HGM.reitstall)ret
 stallHorses=function(){return[]};
 
 // ===== U100: Reitstall mit rundum geschlossener Koppel =====
-var KOPPEL={x0:-.355,x1:.315,z0:-.395,z1:-.06};
+var KOPPEL={x0:.115,x1:.435,z0:-.36,z1:.46};
 function koppelFence(){if(!S||!HG_ON)return;const col1=col('#7a5232'),col2=col('#8a6038');
- for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall')continue;const Mb=b.M||hgMat(b),W2=lx=>lx,P=(lx,lz)=>[Mb[0]*lx+Mb[8]*lz+Mb[12],Mb[2]*lx+Mb[10]*lz+Mb[14]];
-  const K=KOPPEL,sides=[[[K.x0,K.z0],[K.x1,K.z0]],[[K.x0,K.z0],[K.x0,K.z1]],[[K.x1,K.z0],[K.x1,K.z1]]];
+ for(const b of S.b){if(b.t!=='reitstall'||glbKey(b)!=='reitstall2')continue;const Mb=b.M||hgMat(b),W2=lx=>lx,P=(lx,lz)=>[Mb[0]*lx+Mb[8]*lz+Mb[12],Mb[2]*lx+Mb[10]*lz+Mb[14]];
+  const K=KOPPEL,sides=[[[K.x0,K.z0],[K.x1,K.z0]],[[K.x0,K.z1],[K.x1,K.z1]],[[K.x0,K.z0],[K.x0,K.z1]],[[K.x1,K.z0],[K.x1,K.z1]]];
   for(const[a,c]of sides){const A=P(a[0],a[1]),C=P(c[0],c[1]),L=Math.hypot(C[0]-A[0],C[1]-A[1]),n=Math.max(2,Math.round(L/.22)),ang=Math.atan2(C[0]-A[0],C[1]-A[1]);
    for(let i=0;i<=n;i++){const x=A[0]+(C[0]-A[0])*i/n,z=A[1]+(C[1]-A[1])*i/n;BY=hgtAt(Math.floor(z)*W+Math.floor(x))*HS;box(TR(x,0,z,ang),.028,.17,.028,col1)}
    for(let i=0;i<n;i++){const x=A[0]+(C[0]-A[0])*(i+.5)/n,z=A[1]+(C[1]-A[1])*(i+.5)/n,l=L/n;BY=hgtAt(Math.floor(z)*W+Math.floor(x))*HS;for(const y of[.065,.13])box(TR(x,y,z,ang),.014,.02,l+.01,col2)}}}
  BY=0}
 {const _dc2=drawCarts;drawCarts=function(){const r=_dc2();try{koppelFence()}catch(e){console.warn(e)}return r}}
+
+// ===== U101: Krämerladen, Handelskontor, Hafen, Lieferdienst, neuer Reitstall; Schiffe, Boote & Kutschen als 3D-Modelle; Anlegestege =====
+Object.assign(MDEF,{kraemer:{sc:.94,vs:1.15},kontor:{sc:.94,vs:1.15},hafen:{sc:.94,vs:1.05},lieferdienst:{sc:.94,vs:1.15}});for(const k of['kraemer','kontor','hafen','lieferdienst'])if(!GLBK.includes(k))GLBK.push(k);
+if(!BT.hafen.def)BT.hafen.def={f:'lang',fl:1};
+Object.assign(ANIDEF,{schiff:{len:.9,off:0,sink:.2},segelboot:{len:.4,off:0,sink:.17},kutsche:{len:.46,off:0}});
+// Liste für bewegte Fahrzeuge – wird jedes Bild neu gefüllt
+var FRID=0,VLIST=[],VFR=-1;(function fr(){FRID++;requestAnimationFrame(fr)})();
+var ISSTATIC=0,SVL=[];
+function vPush(k,x,z,yaw,len,y,pitch,roll){const e=[k,x,z,yaw,len,y,pitch||0,roll||0];if(ISSTATIC){SVL.push(e);return}if(VFR!==FRID){VFR=FRID;VLIST=[]}VLIST.push(e)}
+{const _bs2=buildStatic;buildStatic=function(){SVL=[];ISSTATIC=1;try{return _bs2.apply(this,arguments)}finally{ISSTATIC=0}}}
+function vReady(k){return aniReady(k)}
+function vT(x,y,z){const T=TR(x,y,z,0);return T.t}
+// Große Schiffe: alle Schiffstypen nutzen das Schiffsmodell, Größe nach Kategorie
+{const _s3=ship3;ship3=function(x,z,ry,s,sail,prog){if((prog==null||prog>=1)&&vReady('schiff')){const t=vT(x,0,z),b=Math.sin(ANCLK*1.1+x)*.012;
+  vPush('schiff',t[0],t[2],ry+(BROT?BROT.a:0),ANIDEF.schiff.len*(s||1)*1.05,t[1]-.06*(s||1)+b,Math.sin(ANCLK*.8+z)*.02,Math.sin(ANCLK*.9+x)*.035);return}return _s3(x,z,ry,s,sail,prog)}}
+// Segelboote auf dem See
+{const _b2=boat2;boat2=function(x,z,ry,hull,sail,bob){if(vReady('segelboot')){const t=vT(x,0,z);vPush('segelboot',t[0],t[2],ry+(BROT?BROT.a:0),sail?.42:.36,t[1]+(bob||0)-.05,0,Math.sin(ANCLK*1.2+x)*.04);return}return _b2(x,z,ry,hull,sail,bob)}}
+// Kleine Boote je nach Art: Segelboot-Modell, passend verkleinert
+var BOATLEN={ruderboot:.26,fischer:.32,kanu:.24,floss:.24,prahm:.36,faehre:.44,ausflug:.4,segel:.38};
+{const _sb=smallBoat;smallBoat=function(x,z,ry,k,bob){if(vReady('segelboot')){const t=vT(x,0,z);vPush('segelboot',t[0],t[2],ry+(BROT?BROT.a:0),BOATLEN[k]||.3,t[1]+(bob||0)-.04,0,Math.sin(ANCLK*1.3+z)*.04);return}return _sb(x,z,ry,k,bob)}}
+// Kutschen: Kutschenmodell, Pferde davor (Auto bleibt wie bisher)
+var COACHLEN={einfach:.4,reise:.48,post:.48,luxus:.5};
+{const _c3=carriage3;carriage3=function(x,z,ry,k){if(k==='auto'||!vReady('kutsche'))return _c3(x,z,ry,k);const fx=Math.sin(ry),fz=Math.cos(ry),two=k!=='einfach';
+  for(const s of two?[-1,1]:[0])horse3(x+fx*.3+Math.cos(ry)*s*.065,z+fz*.3-Math.sin(ry)*s*.065,ry,k==='luxus'?'#e8e2d8':s<0?'#6b4a2e':'#8a5a32');
+  const t=vT(x-fx*.02,0,z-fz*.02);vPush('kutsche',t[0],t[2],ry+(BROT?BROT.a:0),COACHLEN[k]||.44,t[1],0,Math.sin(ANCLK*7+x)*.012);}}
+{const _mi3=mkItems;mkItems=function(){const o=_mi3();try{{for(const k of['schiff','segelboot','kutsche'])if(o[k])o[k]=o[k].filter(it=>!it._ani);
+  for(const[k,x,z,yaw,len,y,p,r]of (VFR>=FRID-2?VLIST:[]).concat(SVL)){if(!HGM[k])continue;const H=HGM[k],sink=(ANIDEF[k].sink||0)*len*(H.mx[1]-H.mn[1])/Math.max(H.mx[0]-H.mn[0],H.mx[2]-H.mn[2]);const it=aniMat2(k,x,z,yaw,p,r,len,y-sink);it._ani=1;(o[k]=o[k]||[]).push(it)}}}catch(e){console.warn(e)}return o}}
+// Anlegestege am Hafen
+function harborPiers(){const wood=col('#7a5a36'),dk=col('#4a3420');for(const b of S.b){if(!BT[b.t]||!BT[b.t].port||b.built<1)continue;const PD=portDir(b),dx=PD[0],dz=PD[1],rr=PD[2];
+  const ang=Math.atan2(dx,dz);for(const o of[-.58,-.03,.52]){const x0=b.x+.5+dx*.5+dz*o,z0=b.y+.5+dz*.5-dx*o,L=rr+.9,n=Math.max(6,Math.round(L*6));BY=0;
+   for(let i=0;i<n;i++){const u=(i+.5)/n*L,x=x0+dx*u,z=z0+dz*u,ti=Math.floor(z)*W+Math.floor(x);BY=S.map[ti]===3?0:hgtAt(ti)*HS;box(TR(x,.035,z,ang),.17,.018,L/n*.9,i%2?wood:col('#86643e'))}
+   BY=0;for(let i=0;i<=3;i++){const u=(rr-.5+i/3*(L-rr+.5));for(const sd of[-1,1]){const x=x0+dx*u+dz*sd*.085,z=z0+dz*u-dx*sd*.085;cyl(TR(x,-.12,z),.018,.018,.2,6,dk)}}
+   const xe=x0+dx*L,ze=z0+dz*L;cyl(TR(xe+dz*.1,.04,ze-dx*.1),.014,.014,.05,6,dk)}}BY=0}
+{const _dc3=drawCarts;drawCarts=function(){const r=_dc3();try{harborPiers()}catch(e){console.warn(e)}return r}}
 
 })();
 </script>
