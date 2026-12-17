@@ -1,7 +1,7 @@
 {
-  "build": 2026121794,
+  "build": 2026121796,
   "file": "everstead.html",
-  "notes": "Wetter (Regen, Schnee, Sturm, Hitze) und Naturgefahren mit Vorhersage und gemeinsamer Vorbereitung; Hinweis-Knöpfe neu angeordnet",
+  "notes": "Steuerung & Baumodus: Live-Prüfung des Bauplatzes, Kostenanzeige, Serienbau, Nochmal-Knopf, Zuletzt gebaut, Tastenkürzel, sanfte Kamera",
   "models": [
     {
       "file": "m_badehaus.json",
