@@ -1,7 +1,7 @@
 {
-  "build": 2026121798,
+  "build": 2026121799,
   "file": "everstead.html",
-  "notes": "Gebäudebild zeigt das echte 3D-Modell, Räume antippen führt direkt hinein, Reitstall mit Pferdezucht und Fohlen",
+  "notes": "Tiere bewegen sich: Kühe und Pferde wandern, grasen und drehen sich, Fohlen springen über die Koppel",
   "models": [
     {
       "file": "m_badehaus.json",
