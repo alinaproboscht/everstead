@@ -1,7 +1,7 @@
 {
-  "build": 2026121792,
+  "build": 2026121793,
   "file": "everstead.html",
-  "notes": "Feste mit Minispielen (Apfelfangen, Muschelsammeln, Bändertanz, Laternen-Memory), Wettbewerbe, Spielleute, Markttage mit freundlichem Feilschen",
+  "notes": "Erfolge mit Bronze/Silber/Gold, Dorfruhm-Stufen vom Weiler zur berühmten Stadt, Ruhm-Anzeige oben",
   "models": [
     {
       "file": "m_badehaus.json",
