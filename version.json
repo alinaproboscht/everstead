@@ -1,7 +1,7 @@
 {
-  "build": 20261217104,
+  "build": 20261217105,
   "file": "everstead.html",
-  "notes": "Personensteuerung im Everstead-Stil: Porträt mit Aktionen unten links, Haushaltsmenü mit Haushalt, Berufen, Hobbys und Beziehungen",
+  "notes": "Stadttor als neues Bauwerk mit 3D-Modell",
   "models": [
     {
       "file": "m_badehaus.json",
@@ -357,6 +357,11 @@
       "file": "m_reitstall2.json",
       "size": 1045479,
       "sha": "8095cf3cff4d"
+    },
+    {
+      "file": "m_stadttor.json",
+      "size": 1065161,
+      "sha": "c3d820584e2a"
     }
   ]
 }

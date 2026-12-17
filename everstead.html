@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="104">
-<meta name="everstead-build" content="20261217104">
+<meta name="everstead-update" content="105">
+<meta name="everstead-build" content="20261217105">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6856,6 +6856,13 @@ setInterval(()=>{try{pdockRender()}catch(e){}},700);
 .hh-btns{display:flex;gap:8px}.hh-btns button,.hh-go{width:38px;height:38px;border-radius:50%;border:1.5px solid #e9c46a;background:#22305a;font-size:18px}.hh-btns button:disabled{opacity:.35}
 .hh-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;background:linear-gradient(180deg,#2c3e66,#1b2744);border:1px solid rgba(233,196,106,.45)}.hh-rt{flex:1;min-width:0}.hh-rt b{display:block;color:#f8e2a2}.hh-rt small{display:block;color:#d8c9a2;font-size:12px;margin-bottom:5px}
 .hh-bar{position:relative;height:22px;border-radius:11px;background:#3a3f4a;overflow:hidden;border:1px solid rgba(0,0,0,.3)}.hh-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,#a8d860,#6aa030)}.hh-bar.pink i{background:linear-gradient(180deg,#ff9ae0,#e050c0)}.hh-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:22px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}.hh-empty{opacity:.75;text-align:center}`;document.head.appendChild(st)}
+
+// ===== U105: Stadttor als neues Bauwerk (3D-Modell) =====
+BT.stadttor={n:'Stadttor',i:'🏰',sz:2,def:{f:'rund',fl:2},cost:{stein:20,bretter:12,taler:180},bh:14,cat:'sonst',d:'Ein prächtiges Tor mit zwei Türmen am Ortseingang (2×2 Felder). Reisende staunen: Der Ruf des Dorfes steigt, Händler kommen gern, und alle sind stolz auf ihr Dorf. Am besten an eine Straße bauen.'};
+MDEF.stadttor={sc:.98,vs:1.05};if(!GLBK.includes('stadttor'))GLBK.push('stadttor');
+{const _fd=festDaily;festDaily=function(){_fd();try{const n=S.b.filter(b=>b.t==='stadttor'&&b.built>=1).length;if(n){S.rep=Math.min(100,(S.rep||0)+.3*Math.min(2,n));if(day()%5===0)for(const s of S.p)if(!s.away&&rnd()<.15)addM(s,'stolz')}}catch(e){}}}
+ACH.push(['tor','🏰','Tor zur Welt','gebaute Stadttore',()=>S.b.filter(b=>b.t==='stadttor'&&b.built>=1).length,[1,2,4]]);
+{const _pb5=pBld;pBld=function(b){let h=_pb5(b);if(b&&['stadttor','leuchtturm','hafen'].includes(b.t))h=h.replace(/(<p class="sub">[^<·]*?) · [^<]*<\/p>/,'$1</p>');return h}}
 
 })();
 </script>
