@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="107">
-<meta name="everstead-build" content="20261217107">
+<meta name="everstead-update" content="108">
+<meta name="everstead-build" content="20261217108">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -4790,7 +4790,7 @@ function hud(){
  const sel=ui.sel&&ui.sel.k==='s'&&pById.get(ui.sel.id);$('ctxbar').hidden=!sel||!!c&&c===sel||!!ui.mode||!!IM;$('ctrlbar').style.top=IM?'64px':'10px';$('tools').hidden=!!IM||!!ui.direct;
  if(sel){$('ctximg').src=portraitURL(sel);$('ctxname').textContent=`${sel.fn} ${sel.ln} · ${age(sel)} J. · ${jobTitle(sel)}`;$('cfav').textContent=sel.fav?'⭐':'☆';$('cfollow').classList.toggle('on',ui.follow)}
  $('modehint').hidden=!ui.mode;$('mhpan').hidden=!(ui.mode&&ui.mode.k==='road');{const pm=ui.mode&&(ui.mode.k==='place'||ui.mode.k==='move');$('mhrot').hidden=!pm&&!(ui.mode&&ui.mode.k==='plant'&&ui.mode.t==='move'&&ui.mode.pick!=null);$('mhok').hidden=!pm||ui.mode.gx==null;if(pm)$('mhok').textContent=ui.mode.k==='move'?'✓ Hierhin':'✓ Bauen';$('mhsty').hidden=!pm||ui.mode.t!=='haus';if(pm&&ui.mode.t==='haus')$('mhsty').textContent='🏛 '+FORMS[(ui.mode.d&&ui.mode.d.f)||'fachwerk'].n}if(ui.mode)$('mhtext').textContent=ui.mode.hint;
- $('panel').hidden=!(ui.tab)&&!wide();
+ $('panel').hidden=!(ui.tab);
 }
 function cmdText(c){const b=c.bid&&bById.get(c.bid),p=c.tid&&pById.get(c.tid);return({goto:'Hierhin gehen',work:'Arbeiten',eat:'Essen',buy:'Brot kaufen',sleep:'Schlafen',leisure:'Einkehren',social:'Leute treffen',visit:'Besuchen',home:'Nach Hause',interact:p?`${INTER[c.ik].n} (${p.fn})`:'Treffen'}[c.k]||c.k)+(b?' – '+bName(b):'')}
 
@@ -6884,6 +6884,18 @@ function migrateBig(quiet){if(!S||!S.b)return;const moved=[];let any=false;
 {const _lo=loadObj;loadObj=function(p){const r=_lo(p);if(r)try{migrateBig()}catch(e){console.warn(e)}return r}}
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{migrateBig(true)}catch(e){console.warn(e)}return r}}
 try{migrateBig()}catch(e){console.warn(e)}
+
+// ===== U108: Felder in der Landschaft, Übersicht nur auf Knopfdruck =====
+LAND_TOOLS.feld={n:'Felder',i:'🌾',cost:{taler:2},d:'Legt Ackerfelder an. Bauernhöfe in der Nähe (3 Felder Umkreis) ernten je Feld 3 % mehr, höchstens 30 %.'};
+{const _lp=landPaint;landPaint=function(i,tool){if(tool!=='feld')return _lp(i,tool);const m=S.map[i];if(occ[i])return 'Hier steht ein Gebäude.';if(m===4)return null;if(m===3)return 'Erst Erde aufschütten.';if(S.road[i])return 'Erst den Weg entfernen.';if(m===2&&hgtAt(i)>=2)return 'Auf Fels wächst kein Getreide.';
+ const T=LAND_TOOLS.feld;if(!afford(T.cost))return 'Nicht genug Taler.';pay(T.cost);if(m===1)S.res.holz+=1;S.map[i]=4;pcache.clear();for(const b of S.b)b._fx=null;S._fldT=-1;return null}}
+function fieldBonus(b){if(S._fldT!==S.b.length+'|'+day()){S._fldT=S.b.length+'|'+day();S._fld={}}if(S._fld[b.id]!=null)return S._fld[b.id];const z=szOf(b.t);let n=0;for(let y=b.y-3;y<b.y+z+3;y++)for(let x=b.x-3;x<b.x+z+3;x++){if(x<0||y<0||x>=W||y>=H)continue;if(S.map[y*W+x]===4&&!occ[y*W+x])n++}return S._fld[b.id]=1+Math.min(.3,n*.03)}
+{const _lp2=lvlProd;lvlProd=function(b){const v=_lp2(b);return ['bauernhof','gemuese'].includes(b.t)?v*fieldBonus(b):v}}
+// Übersicht als eigener Knopf in der Werkzeugleiste
+{const tl=$('tools');if(tl&&!tl.querySelector('[data-tab="home"]')){const b=document.createElement('button');b.dataset.tab='home';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Übersicht');b.innerHTML=ic('city')+'<small>Übersicht</small>';b.onclick=()=>{ui.tab=ui.tab==='home'?null:'home';if(ui.tab)ui.sel=null;refresh(true)};tl.insertBefore(b,tl.firstChild)}}
+{let lastHid=null;const _rf4=refresh;refresh=function(a){_rf4(a);try{const h=$('panel').hidden;if(h!==lastHid){lastHid=h;setTimeout(()=>{try{resize()}catch(e){}},30)}const hb=document.querySelector('#tools [data-tab="home"]');if(hb)hb.setAttribute('aria-pressed',ui.tab==='home')}catch(e){}}}
+setTimeout(()=>{try{if(ui.tab==null)refresh(true)}catch(e){}},500);
+{const st=document.createElement('style');st.textContent=`#panel[hidden]{display:none!important}`;document.head.appendChild(st)}
 
 })();
 </script>

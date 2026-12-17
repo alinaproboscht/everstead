@@ -1,7 +1,7 @@
 {
-  "build": 20261217107,
+  "build": 20261217108,
   "file": "everstead.html",
-  "notes": "Tore an den Brücken entfernt",
+  "notes": "Landschaft: Felder anlegen (Bonus für Bauernhöfe); Übersicht nur noch auf Knopfdruck, sonst volle Spielfläche",
   "models": [
     {
       "file": "m_badehaus.json",
