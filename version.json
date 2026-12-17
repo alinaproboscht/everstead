@@ -1,7 +1,7 @@
 {
-  "build": 2026120187,
+  "build": 2026120188,
   "file": "everstead.html",
-  "notes": "Update 87: Sims-artiges Figurenlicht, Zubehör (Hüte, Hauben, Kopftücher, Blumenkränze, Schultertücher), lebendiger Stand mit Kopfbewegung, Nahansicht beim Antippen",
+  "notes": "Update 88: Dorf-Ereignisse mit Entscheidungen – Wanderhändler, Funkenflug, Dorffest, Unwetter, Funde, neue Familien, Nachbarschaftsstreit u. v. m.; friedliche Lösungen; Ansehen des Dorfes",
   "models": [
     {
       "file": "m_badehaus.json",

@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="87">
-<meta name="everstead-build" content="2026120187">
+<meta name="everstead-update" content="88">
+<meta name="everstead-build" content="2026120188">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -620,7 +620,7 @@ function villageCalc(){const B=S.b.filter(b=>b.built>=1),T=new Set(B.map(b=>b.t)
 const villageMood=()=>{if(S._vmT===(hAbs()|0)&&S._vm!=null)return S._vm;S._vd=villageCalc();S._vmT=hAbs()|0;S._vm=S._vd.sum;return S._vm};
 const goodsMood=()=>{if(S._gmT===(hAbs()|0)&&S._gm!=null)return S._gm;const n=Object.keys(RES).filter(k=>k!=='taler'&&(S.res[k]||0)>=1).length;S._gmN=n;S._gmT=hAbs()|0;S._gm=Math.min(4,n*.2);return S._gm};
 const workMood=()=>{if(S._wmT===(hAbs()|0)&&S._wm!=null)return S._wm;const A=S.p.filter(s=>!isKid(s)&&ageOf(s)<65),e=A.filter(s=>s.job).length;S._wmR=A.length?e/A.length:1;S._wmT=hAbs()|0;S._wm=3*S._wmR;return S._wm};
-function moodOf(s){const n=s.n;let m=(n.h+n.e+n.s+n.f+(n.y==null?70:n.y))/5-(n.d!=null&&n.d<20?(20-n.d)*.25:0)+(s.home?6:-15)+(s.partner?5:0)-(s.sick?10:0)+luxMood()+vehMood()+emSum(s)+comfortMood(s)+greenMood(s)+foodMood()+villageMood()+goodsMood()+workMood();return clamp(m,0,100)}
+function moodOf(s){const n=s.n;let m=(n.h+n.e+n.s+n.f+(n.y==null?70:n.y))/5-(n.d!=null&&n.d<20?(20-n.d)*.25:0)+(s.home?6:-15)+(s.partner?5:0)-(s.sick?10:0)+luxMood()+(S.rep||0)*.05+vehMood()+emSum(s)+comfortMood(s)+greenMood(s)+foodMood()+villageMood()+goodsMood()+workMood();return clamp(m,0,100)}
 
 // Orte & Ziele
 function locOf(t){if(t.bid){const b=bById.get(t.bid);return b?{x:b.x,y:b.y,b}:null}return{x:t.x,y:t.y}}
@@ -920,7 +920,7 @@ function goalMet(s,g){let ok=false;
  if(g==='heiraten')ok=s.married;else if(g==='familie')ok=S.p.some(c=>c.parents.includes(s.id));else if(g==='haus')ok=S.b.some(b=>b.owner===s.id);
  else if(g==='reich')ok=s.money>=200;else if(g==='freunde')ok=Object.values(s.rel).filter(r=>r.f>=40).length>=4;else if(g==='meister')ok=s.skill>=150;return ok}
 function checkGoal(s){const g=s.goal;if(goalMet(s,g)){log(`⭐ ${nm(s)} hat sich einen Wunsch erfüllt: ${GOALS[g]}.`,s.id);story(s,'⭐',`erfüllte sich einen Lebenstraum: ${GOALS[g]}`);mem(s,'hat sich einen Wunsch erfüllt: '+GOALS[g]);s.rep+=5;s.n.f=100;s.goal=pick(Object.keys(GOALS).filter(x=>x!==g&&!goalMet(s,x)))||'freunde'}}
-function hourly(){try{whSync()}catch(e){console.warn(e)}try{fullBaths()}catch(e){console.warn(e)}for(const b of S.b)if(b.plan&&!b.plan.tidy){b.plan.tidy=1;try{if(tidyPlan(b.plan))b._pa=null}catch(e){}}assignHomes();assignJobs();rebalanceJobs();constructionHelpers();emHourly();famHourly();railTick();if(hod()%3===0)shiftWorkers();for(const b of S.b)if(b.built<1){const pb=b._pb==null?b.built:b._pb;b.rate=(b.rate||0)*.6+Math.max(0,b.built-pb)*.4;b._pb=b.built};moreArrivals();extraJobs();kidsToSchool();if(hod()===6)autoGrow();foodHourly();greenCalc();let m=0;for(const s of S.p){s.mood=moodOf(s);m+=s.mood}S.mood=S.p.length?m/S.p.length:0;S._mh=(S._mh||[]);S._mh.push(Math.round(S.mood*10)/10);if(S._mh.length>48)S._mh.shift();for(let i=0;i<W*H;i++)S.traffic[i]*=.985}
+function hourly(){try{whSync()}catch(e){console.warn(e)}try{evHourly()}catch(e){console.warn(e)}try{fullBaths()}catch(e){console.warn(e)}for(const b of S.b)if(b.plan&&!b.plan.tidy){b.plan.tidy=1;try{if(tidyPlan(b.plan))b._pa=null}catch(e){}}assignHomes();assignJobs();rebalanceJobs();constructionHelpers();emHourly();famHourly();railTick();if(hod()%3===0)shiftWorkers();for(const b of S.b)if(b.built<1){const pb=b._pb==null?b.built:b._pb;b.rate=(b.rate||0)*.6+Math.max(0,b.built-pb)*.4;b._pb=b.built};moreArrivals();extraJobs();kidsToSchool();if(hod()===6)autoGrow();foodHourly();greenCalc();let m=0;for(const s of S.p){s.mood=moodOf(s);m+=s.mood}S.mood=S.p.length?m/S.p.length:0;S._mh=(S._mh||[]);S._mh.push(Math.round(S.mood*10)/10);if(S._mh.length>48)S._mh.shift();for(let i=0;i<W*H;i++)S.traffic[i]*=.985}
 let lastHour=-1,lastDay=-1;
 function update(dt){
  S.t+=dt;const dh=dt/HOUR;
@@ -5954,6 +5954,99 @@ function verCheck(){if(!NATIVE)return;const m=document.querySelector('meta[name=
   el.querySelector('button').onclick=()=>el.remove();const o=$('verbn');if(o)o.remove();document.body.appendChild(el)}).catch(()=>{})}
 setTimeout(verCheck,12000);setInterval(verCheck,10*60*1000);
 {const m=document.querySelector('meta[name="everstead-update"]')||document.querySelector('meta[name="everstead-build"]'),b=m?m.content:'?';let o=null;try{o=localStorage.getItem('everstead-lastbuild')}catch(e){}if(o!==b){setTimeout(()=>{try{toast(`✨ Everstead Update ${b} ist aktiv.`)}catch(e){}},3500);try{localStorage.setItem('everstead-lastbuild',b)}catch(e){}}}
+// ===== U88: Dorf-Ereignisse mit Entscheidungen (friedlich: Gemeinschaft, Ordnung, Vorsorge – keine Gewalt) =====
+Object.assign(MOODLET,{dorffest:{i:'🎊',n:'Dorffest gefeiert',v:10,h:48,e:'glueck'},stolz:{i:'🏅',n:'Stolz aufs Dorf',v:7,h:36,e:'glueck'},sorge:{i:'😟',n:'Sorgen ums Dorf',v:-6,h:24,e:'traurig'},geholfen:{i:'🤝',n:'Gemeinsam angepackt',v:6,h:24,e:'glueck'},versoehnt:{i:'🕊️',n:'Versöhnt',v:8,h:24,e:'glueck'},musik:{i:'🎶',n:'Musik gehört',v:7,h:12,e:'inspiriert'}});
+const evAdults=()=>S.p.filter(s=>!s.dead&&!s.away&&ageOf(s)>=16),evAll=()=>S.p.filter(s=>!s.dead&&!s.away);
+const evMood=(k,L)=>{for(const s of(L||evAll()))addM(s,k)};
+const evPickB=f=>{const L=S.b.filter(b=>b.built>=1&&f(b));return L.length?pick(L):null};
+const evFood=()=>['brot','fisch','gemuese','obst','kaese','fleisch','getreide'].filter(k=>(S.res[k]||0)>=1);
+function evTake(k,n){const m=Math.min(Math.floor(S.res[k]||0),n);if(m>0){S.res[k]-=m;flow('cons',k,m)}return m}
+function evGive(k,n){S.res[k]=(S.res[k]||0)+n;flow('prod',k,n)}
+function evPayT(n){S.res.taler-=n;flow('out','Ereignisse',n)}
+function evEarn(n){S.res.taler+=n;flow('in','Ereignisse',n)}
+const REP=()=>S.rep||(S.rep=0);function repAdd(n){S.rep=clamp((S.rep||0)+n,-100,100)}
+const EVENTS={
+ haendler:{i:'🐪',t:'Ein Wanderhändler kommt ins Dorf',w:3,cond:()=>S.p.length>=4,mk(){const L=TRADEABLE.filter(k=>k!=='taler'&&BASE[k]);const k=pick(L),n=10+((rnd()*3)|0)*5,pr=Math.max(5,Math.round((BASE[k]||3)*n*.6));return{k,n,pr}},
+  txt:c=>`Mit seinem bunten Karren bietet er <b>${c.n} ${RES[c.k][0]} ${RES[c.k][1]}</b> für <b>${c.pr} Taler</b> an – gut 40 % unter Marktpreis.`,
+  opts:c=>[{l:`💰 Kaufen (${c.pr} Taler)`,dis:S.res.taler<c.pr,f(){evPayT(c.pr);evGive(c.k,c.n);return `Gekauft: +${c.n} ${RES[c.k][1]}.`}},
+   {l:'🗣️ Freundlich feilschen',f(){if(rnd()<.55){const p=Math.round(c.pr*.75);if(S.res.taler<p)return 'Er lässt sich herunterhandeln – aber das Geld reicht nicht.';evPayT(p);evGive(c.k,c.n);return `Handel per Handschlag: ${c.n} ${RES[c.k][1]} für nur ${p} Taler!`}return 'Er lächelt, packt ein und zieht freundlich weiter.'}},
+   {l:'👋 Danke, heute nicht',f:()=>'Der Händler zieht weiter.'}]},
+ funke:{i:'🔥',t:'Funkenflug!',w:2,cond:()=>!!evPickB(b=>(!!b.plan||['haus','villa','chalet','gut','baeckerei','schmiede','taverne'].includes(b.t))&&!BT[b.t].np),mk(){return{b:evPickB(b=>(!!b.plan||['haus','villa','chalet','gut','baeckerei','schmiede','taverne'].includes(b.t))&&!BT[b.t].np).id}},
+  txt:c=>{const b=bById.get(c.b);return `Aus einem Kamin fliegen Funken aufs Dach von <b>${esc(bName(b))}</b>. Noch ist es klein – jetzt zählt jede Hand.${S.b.some(x=>x.t==='brunnen'&&x.built>=1)?' Der Dorfbrunnen ist nah.':''}`},
+  opts:c=>{const b=bById.get(c.b),br=S.b.some(x=>x.t==='brunnen'&&x.built>=1);return[
+   {l:'🪣 Alle bilden eine Eimerkette',f(){for(const s of evAdults())s.n.e=Math.max(5,s.n.e-15);evMood('geholfen',evAdults());repAdd(2);return `Das ganze Dorf hilft zusammen – ${bName(b)} bleibt fast unversehrt.`}},
+   {l:'🧑‍🚒 Nur die Nachbarn helfen',f(){if(rnd()<(br?.75:.5))return 'Die Nachbarn bekommen den Funken rechtzeitig in den Griff.';if(b){b.built=.55;bDirty=true}return `Ein Teil des Dachs brennt ab – ${bName(b)} muss ausgebessert werden.`}},
+   {l:'🪵 Holzschindeln ersetzen (15 Bretter)',dis:(S.res.bretter||0)<15,f(){evTake('bretter',15);return 'Neue Schindeln, kein Schaden. Sicherer als vorher.'}}]}},
+ ordnung:{i:'📦',t:'Unordnung im Lagerhaus',w:2,cond:()=>S.res.taler>40&&S.b.some(b=>b.t==='lagerhaus'&&b.built>=1),mk(){return{n:Math.round(Math.min(120,S.res.taler*.08)+10)}},
+  txt:c=>`Bei der Abrechnung fehlen <b>${c.n} Taler</b>. Vermutlich ein Rechenfehler – vielleicht auch ein Missverständnis zwischen zwei Händlern.`,
+  opts:c=>[{l:'📒 Bücher gemeinsam prüfen (1 Tag)',f(){if(rnd()<.7)return 'Ein Zahlendreher! Alles ist wieder da – und das Lager ist jetzt besser geführt.';evPayT(c.n);return 'Das Geld bleibt verschwunden, aber die Kasse wird künftig doppelt gezählt.'}},
+   {l:'🤝 Offenes Gespräch im Dorf',f(){if(rnd()<.5){repAdd(3);evMood('stolz');return 'Ein Händler meldet sich ehrlich: Er hatte sich verrechnet und zahlt alles zurück. Das Vertrauen im Dorf wächst.'}evPayT(Math.round(c.n/2));return 'Die Hälfte findet sich wieder. Man ist sich einig, künftig sorgfältiger zu sein.'}},
+   {l:'🙂 Abhaken',f(){evPayT(c.n);return 'Der Betrag wird abgeschrieben.'}}]},
+ fest:{i:'🎊',t:'Wollen wir ein Dorffest feiern?',w:3,cond:()=>evAdults().length>=4&&evFood().length>0,mk(){return{s:pick(evAdults()).id}},
+  txt:c=>`<b>${esc(nm(pById.get(c.s)))}</b> schlägt vor, am Wochenende auf dem Dorfplatz zu feiern – mit Musik, Tanz und langen Tischen.`,
+  opts:c=>[{l:'🎉 Großes Fest (40 Taler, 20 Essen)',dis:S.res.taler<40,f(){evPayT(40);let n=20;for(const k of evFood()){n-=evTake(k,n);if(n<=0)break}evMood('dorffest');repAdd(4);return 'Ein wunderbarer Abend! Das ganze Dorf ist bester Laune.'}},
+   {l:'🍻 Kleines Fest (10 Taler)',dis:S.res.taler<10,f(){evPayT(10);evMood('gelacht');return 'Ein gemütliches Beisammensein unter der Linde.'}},
+   {l:'📅 Lieber später',f(){const s=pById.get(c.s);if(s)addM(s,'abgewiesen');return 'Vielleicht beim nächsten Mal.'}}]},
+ husten:{i:'🤧',t:'Husten geht um',w:2,cond:()=>S.p.length>=6,mk(){return{}},
+  txt:()=>`Mehrere Bewohner husten. Noch ist es harmlos – aber es könnte sich ausbreiten.${(S.res.arznei||0)>=1?' Im Lager liegt Arznei.':''}`,
+  opts:()=>[{l:`💊 Arznei verteilen (6)`,dis:(S.res.arznei||0)<6,f(){evTake('arznei',6);return 'Die Arznei wirkt – nach zwei Tagen sind alle wieder munter.'}},
+   {l:'🫖 Kräutertee & früh schlafen',f(){if(rnd()<.6)return 'Tee, Ruhe und frische Luft – der Husten verschwindet.';evSick(2);return 'Zwei Bewohner liegen ein paar Tage im Bett.'}},
+   {l:'🤷 Abwarten',f(){evSick(3+((rnd()*3)|0));evMood('sorge');return 'Der Husten breitet sich aus.'}}]},
+ woelfe:{i:'🐺',t:'Wölfe streifen um die Weiden',w:1,cond:()=>S.b.some(b=>['viehhof','schafsfarm','eselfarm','schweinezucht','huehnerfarm'].includes(b.t)&&b.built>=1),mk(){return{}},
+  txt:()=>`In der Nacht heulten Wölfe am Waldrand. Die Hirten machen sich Sorgen um die Tiere. Niemand will den Wölfen schaden – sie sollen nur fernbleiben.`,
+  opts:()=>[{l:'🪵 Höhere Zäune bauen (20 Bretter)',dis:(S.res.bretter||0)<20,f(){evTake('bretter',20);repAdd(1);return 'Die Weiden sind sicher eingezäunt. Die Wölfe ziehen weiter.'}},
+   {l:'🐕 Hirtenhunde & Lichter (25 Taler)',dis:S.res.taler<25,f(){evPayT(25);return 'Hunde und Laternen halten die Wölfe friedlich auf Abstand.'}},
+   {l:'🤷 Nichts tun',f(){const k=evFood()[0];const m=k?evTake(k,15):0;evMood('sorge');return m?`Ein paar Tiere sind davongelaufen (−${m} ${RES[k][1]}).`:'Diesmal ging es gut.'}}]},
+ sturm:{i:'⛈️',t:'Ein Unwetter zieht auf',w:2,cond:()=>true,mk(){return{}},
+  txt:()=>`Dunkle Wolken über den Bergen. In ein paar Stunden erreicht der Sturm das Dorf.`,
+  opts:()=>[{l:'🧺 Vorräte sichern (alle helfen)',f(){for(const s of evAdults())s.n.e=Math.max(5,s.n.e-8);evMood('geholfen',evAdults());return 'Alles ist festgezurrt – der Sturm richtet keinen Schaden an.'}},
+   {l:'🪵 Fensterläden verstärken (10 Bretter)',dis:(S.res.bretter||0)<10,f(){evTake('bretter',10);return 'Die Häuser trotzen dem Sturm.'}},
+   {l:'🤷 Wird schon gutgehen',f(){let t='';for(const k of['getreide','holz','heu']){const m=evTake(k,Math.round((S.res[k]||0)*.15));if(m)t+=` −${m} ${RES[k][1]}`}const b=evPickB(b=>!BT[b.t].np);if(b&&rnd()<.5){b.built=.7;bDirty=true;t+=`, ${bName(b)} beschädigt`}return 'Der Sturm wütet.'+(t||' Glück gehabt!')}}]},
+ fund:{i:'🏺',t:'Kinder finden etwas im Boden',w:2,cond:()=>S.p.some(s=>ageOf(s)<14),mk(){return{s:pick(S.p.filter(s=>ageOf(s)<14)).id}},
+  txt:c=>`Beim Spielen stößt <b>${esc(pById.get(c.s)?.fn||'ein Kind')}</b> auf Mauerreste und eine alte Tonscherbe.`,
+  opts:c=>[{l:'⛏️ Vorsichtig ausgraben (5 Bretter)',dis:(S.res.bretter||0)<5,f(){evTake('bretter',5);const g=40+((rnd()*120)|0);if(rnd()<.6){evEarn(g);repAdd(2);return `Ein Krug voller alter Münzen! +${g} Taler.`}evMood('stolz');return 'Nur Scherben – aber die Kinder sind stolz auf ihre Entdeckung.'}},
+   {l:'🏛️ Als Denkmal schützen',f(){repAdd(3);evMood('stolz');return 'Die Fundstelle wird gekennzeichnet. Reisende kommen gern vorbei.'}},
+   {l:'🙂 Zuschütten',f:()=>'Die Kinder spielen woanders weiter.'}]},
+ familie:{i:'🧳',t:'Eine Familie bittet um Aufnahme',w:2,cond:()=>S.b.some(vacant),mk(){return{}},
+  txt:()=>`Eine Familie aus einem fernen Tal sucht ein neues Zuhause. Sie bringen Fleiß und Erfahrung mit.`,
+  opts:()=>[{l:'🏡 Herzlich aufnehmen',f(){const v=S.b.find(vacant);if(v){arrivals(v);repAdd(2);return 'Die Familie zieht ein und wird herzlich begrüßt.'}return 'Leider ist inzwischen kein Haus mehr frei.'}},
+   {l:'🍞 Verpflegen und weiterhelfen',f(){let n=10;for(const k of evFood()){n-=evTake(k,n);if(n<=0)break}repAdd(1);return 'Gestärkt ziehen sie weiter – und erzählen überall von eurer Gastfreundschaft.'}},
+   {l:'🙁 Kein Platz',f:()=>'Die Familie zieht weiter.'}]},
+ streit:{i:'🗣️',t:'Nachbarn sind uneins',w:3,cond:()=>evAdults().length>=4,mk(){const L=evAdults();const a=pick(L);let b=pick(L.filter(x=>x!==a));return{a:a.id,b:b.id,why:pick(['wem der Apfelbaum am Zaun gehört','wessen Hühner im Garten scharren','wie laut man abends singen darf','wer den Brunnenweg kehren muss'])}},
+  txt:c=>`<b>${esc(nm(pById.get(c.a)))}</b> und <b>${esc(nm(pById.get(c.b)))}</b> sind sich uneins darüber, ${c.why}.`,
+  opts:c=>{const a=pById.get(c.a),b=pById.get(c.b);return[
+   {l:'🕊️ Zu einem Gespräch einladen',f(){if(a)addM(a,'versoehnt');if(b)addM(b,'versoehnt');if(a&&b){rel(a,b).f=Math.min(100,rel(a,b).f+12);rel(b,a).f=Math.min(100,rel(b,a).f+12)}return 'Bei Tee und Kuchen finden die beiden eine Lösung, mit der beide gut leben können.'}},
+   {l:`👍 ${a?a.fn:'A'} hat recht`,f(){if(b)addM(b,'abgewiesen');if(a)addM(a,'stolz');return 'Entschieden – nicht alle sind glücklich.'}},
+   {l:`👍 ${b?b.fn:'B'} hat recht`,f(){if(a)addM(a,'abgewiesen');if(b)addM(b,'stolz');return 'Entschieden – nicht alle sind glücklich.'}}]}},
+ barde:{i:'🪕',t:'Eine Spielfrau ist zu Gast',w:2,cond:()=>S.p.length>=4,mk(){return{}},
+  txt:()=>`Eine reisende Spielfrau mit Laute möchte heute Abend auf dem Dorfplatz spielen.`,
+  opts:()=>[{l:'🎶 Einladen (20 Taler)',dis:S.res.taler<20,f(){evPayT(20);evMood('musik');return 'Ihre Lieder klingen noch Tage im Dorf nach.'}},
+   {l:'🍲 Gegen Essen und Bett',dis:!evFood().length,f(){evTake(evFood()[0],6);evMood('musik');return 'Sie spielt aus Dankbarkeit bis spät in die Nacht.'}},
+   {l:'👋 Nein danke',f:()=>'Sie zieht weiter ins nächste Dorf.'}]},
+ ernte:{i:'🌾',t:'Eine reiche Ernte!',w:2,cond:()=>S.b.some(b=>FARM[b.t]&&b.built>=1)&&seasonIdx()===2,mk(){return{n:25+((rnd()*25)|0)}},
+  txt:c=>`Die Felder tragen dieses Jahr besonders viel – <b>${c.n} Getreide</b> extra!`,
+  opts:c=>[{l:'🏚️ Einlagern',f(){evGive('getreide',c.n);return `+${c.n} Getreide im Lager.`}},
+   {l:'💰 Auf dem Markt verkaufen',f(){const g=Math.round(c.n*(BASE.getreide||2)*.9);evEarn(g);return `+${g} Taler.`}},
+   {l:'🎊 Erntedankfest',f(){evGive('getreide',Math.round(c.n/2));evMood('dorffest');repAdd(2);return 'Ein Teil wird gefeiert, der Rest eingelagert.'}}]}
+};
+function evSick(n){const L=evAll().filter(s=>!s.sick).sort(()=>rnd()-.5).slice(0,n);for(const s of L){s.sick={n:'Husten',d:day(),sev:1};story(s,'🤒','bekam Husten')}}
+function evHourly(){S.evq=S.evq||[];const h=hod();
+ // offene Entscheidung nach 30 Stunden von selbst mit der letzten Wahl abschließen
+ for(const q of S.evq.slice())if(hAbs()-q.t0>30){const E=EVENTS[q.k];const o=E&&E.opts(q.c);if(o)evResolve(q,o.length-1,true)}
+ if(S.evq.length||h<8||h>19||S.p.length<3)return;S._evNext=S._evNext||hAbs()+30;if(hAbs()<S._evNext)return;
+ const pool=Object.entries(EVENTS).filter(([k,E])=>{try{return E.cond()&&S._evLast!==k}catch(e){return false}});if(!pool.length)return;
+ let tot=pool.reduce((a,[,E])=>a+E.w,0),r=rnd()*tot,k=pool[0][0];for(const[kk,E]of pool){r-=E.w;if(r<=0){k=kk;break}}
+ const E=EVENTS[k];let c;try{c=E.mk()}catch(e){return}const q={k,c,t0:hAbs()};S.evq.push(q);S._evLast=k;S._evNext=hAbs()+28+rnd()*30;
+ log(`${E.i} ${E.t} – deine Entscheidung ist gefragt.`);evBadge();if(!ui.sheet||$('sheet').hidden)evShow()}
+function evShow(){S.evq=S.evq||[];const q=S.evq[0];if(!q)return;const E=EVENTS[q.k];const o=E.opts(q.c);
+ ui.sheet=o.map((x,i)=>({l:x.l,dis:x.dis,f:()=>evResolve(q,i)}));
+ $('sheet').innerHTML=`<div class="sh evs"><div class="evi">${E.i}</div><h3>${esc(E.t)}</h3><p class="evt">${E.txt(q.c)}</p><p class="hint" style="text-align:center">🏅 Ansehen des Dorfes: ${Math.round(S.rep||0)} · wirkt auf die Zufriedenheit</p>${o.map((x,i)=>`<button data-i="${i}" ${x.dis?'disabled':''}>${x.l}</button>`).join('')}<button data-i="x" class="cancel">Später entscheiden</button></div>`;$('sheet').hidden=false}
+function evResolve(q,i,auto){const E=EVENTS[q.k],o=E.opts(q.c)[i];if(!o)return;let r='';try{r=o.f()||''}catch(e){console.warn(e)}S.evq=S.evq.filter(x=>x!==q);
+ const t=`${E.i} ${E.t}: ${auto?'(von selbst entschieden) ':''}${r}`;log(t);(S.chron=S.chron||[]).unshift({d:day(),t});if(S.chron.length>40)S.chron.pop();toast(r||E.t);evBadge()}
+function evBadge(){let el=$('evbtn');const n=(S.evq||[]).length;if(!el){el=document.createElement('button');el.id='evbtn';el.onclick=e=>{e.stopPropagation();evShow()};document.body.appendChild(el)}el.hidden=!n;el.innerHTML=`📜<b>${n}</b>`}
+{const st=document.createElement('style');st.textContent=`#evbtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:40;border:0;border-radius:22px;padding:8px 12px;font-size:20px;background:#f6e7c1;box-shadow:0 3px 12px rgba(0,0,0,.3);animation:evp 1.6s ease-in-out infinite}#evbtn b{font-size:13px;margin-left:4px;background:#b8322a;color:#fff;border-radius:10px;padding:1px 6px}@keyframes evp{50%{transform:scale(1.08)}}
+.sh.evs .evi{font-size:46px;text-align:center;margin:-4px 0 2px}.sh.evs h3{text-align:center}.sh.evs .evt{line-height:1.45;margin:6px 2px 12px;font-size:15px}.sh.evs button{display:block;width:100%;text-align:left;margin:6px 0}`;document.head.appendChild(st)}
+setTimeout(()=>{try{evBadge()}catch(e){}},2000);
 
 })();
 </script>
