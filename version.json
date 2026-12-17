@@ -1,7 +1,7 @@
 {
-  "build": 20261217112,
+  "build": 20261217113,
   "file": "everstead.html",
-  "notes": "Stadttor und Leuchtturm wieder im Bau-Menü",
+  "notes": "Tagesroutine der Bewohner; Schichtarbeit in Lebensmittelbetrieben",
   "models": [
     {
       "file": "m_badehaus.json",

@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="112">
-<meta name="everstead-build" content="20261217112">
+<meta name="everstead-update" content="113">
+<meta name="everstead-build" content="20261217113">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6827,7 +6827,7 @@ function hhRender(){const o=$('hhp');if(!o||o.hidden)return;const ref=hhRef(),L=
  if(T==='finder'){title=`Haushalt ${esc(ref?ref.ln||'':'')}${home?' · '+esc(bName(home)):''}`;body=L.map(p=>{const j=p.job&&bById.get(p.job),act=p.inside&&bById.get(p.inside);return `<div class="hh-card${ctrlCit()===p?' cur':''}"><button class="hh-face" data-hp="sel" data-v="${p.id}">${pic(p,72)}</button>
    <div class="hh-btns"><button data-hp="job" data-v="${p.id}" ${j?'':'disabled'} title="${j?esc(bName(j)):'Keine Arbeit'}">🧰</button><button data-hp="ctrl" data-v="${p.id}" title="Steuern">🎮</button></div>
    <b>${esc(p.fn)} ${esc(p.ln||'')}</b><small>${stageTxt(p)}</small><span class="hh-st">${esc(act?bName(act):p.act&&p.act!=='idle'?({walk:'unterwegs',work:'arbeitet',sleep:'schläft',eat:'isst'}[p.act]||'beschäftigt'):'frei')}</span></div>`}).join('')}
- else if(T==='jobs'){title='Berufe';body=L.map(p=>{const j=p.job&&bById.get(p.job),sk=Math.round(p.skill||0),lv=Math.min(5,1+Math.floor(sk/20)),fr=(sk%20)/20;return `<div class="hh-row"><button class="hh-face sm" data-hp="sel" data-v="${p.id}">${pic(p,56)}</button><div class="hh-rt"><b>${esc(p.fn)} ${esc(p.ln||'')}</b><small>${esc(jobTitle(p))}${j?' · '+esc(bName(j)):''}</small><div class="hh-bar"><i style="width:${j?Math.round((lv-1+fr)/5*100):0}%"></i><span>${j?`Handwerk Stufe ${lv}/5`:'—'}</span></div></div>${j?`<button class="hh-go" data-hp="job" data-v="${p.id}">🧰</button>`:''}</div>`}).join('')}
+ else if(T==='jobs'){title='Berufe';body=L.map(p=>{const j=p.job&&bById.get(p.job),sk=Math.round(p.skill||0),lv=Math.min(5,1+Math.floor(sk/20)),fr=(sk%20)/20;return `<div class="hh-row"><button class="hh-face sm" data-hp="sel" data-v="${p.id}">${pic(p,56)}</button><div class="hh-rt"><b>${esc(p.fn)} ${esc(p.ln||'')}</b><small>${esc(jobTitle(p))}${esc(typeof shiftLbl==="function"?shiftLbl(p):"")}${j?' · '+esc(bName(j)):''}</small><div class="hh-bar"><i style="width:${j?Math.round((lv-1+fr)/5*100):0}%"></i><span>${j?`Handwerk Stufe ${lv}/5`:'—'}</span></div></div>${j?`<button class="hh-go" data-hp="job" data-v="${p.id}">🧰</button>`:''}</div>`}).join('')}
  else if(T==='hob'){title='Hobbys & Fähigkeiten';body=L.map(p=>{let best=null,bl=-1;for(const k of Object.keys(SK)){const l=skLvl(p,k);if(l>bl){bl=l;best=k}}const xp=best?skXp(p,best):0,lv=Math.max(0,bl),fr=best?Math.max(0,Math.min(1,(xp-1.5*lv*lv)/(1.5*((lv+1)**2-lv*lv)))):0;const lk=(p.likes||[]).slice(0,2).join(', ');
    return `<div class="hh-row"><button class="hh-face sm" data-hp="sel" data-v="${p.id}">${pic(p,56)}</button><div class="hh-rt"><b>${esc(p.fn)} ${esc(p.ln||'')}</b><small>${best&&bl>0?SK[best][0]+' '+SK[best][1]:'Noch kein Hobby'}${lk?' · mag '+esc(lk):''}</small><div class="hh-bar"><i style="width:${Math.round(fr*100)}%"></i><span>${best&&bl>0?`Stufe ${lv}/10 · ${Math.round(fr*100)} %`:'—'}</span></div></div></div>`}).join('')}
  else{const p=ref;title=p?`Beziehungen von ${esc(p.fn)}`:'Beziehungen';const R=p?Object.entries(p.rel||{}).map(([id,r])=>[pById.get(+id),r]).filter(([q])=>q&&!q.dead).sort((a,b)=>(b[1].f+b[1].r*2)-(a[1].f+a[1].r*2)).slice(0,24):[];
@@ -6954,6 +6954,37 @@ var STRAND_OFF=3;
 
 // ===== U113: Stadttor & Leuchtturm im Bau-Menü sichtbar (Kategorie „sonst“ wurde nicht angezeigt) =====
 for(const k of Object.keys(BT))if(BT[k].cat==='sonst')BT[k].cat='';
+
+// ===== U114: Tagesroutine (Schlafen, Selbstversorgung, Arbeit, Freizeit) & Schichtarbeit in Lebensmittelbetrieben =====
+var SHIFTS={baeckerei:[[3,11,'Frühschicht (Backstube)'],[11,19,'Spätschicht']],muehle:[[5,13,'Frühschicht'],[13,21,'Spätschicht']],taverne:[[9,16,'Frühschicht'],[16,23,'Spätschicht']],
+ fleischer:[[5,13,'Frühschicht'],[13,20,'Spätschicht']],fischlokal:[[9,16,'Frühschicht'],[16,23,'Spätschicht']],strandbar:[[10,17,'Frühschicht'],[17,23,'Spätschicht']],
+ supermarkt:[[6,14,'Frühschicht'],[14,22,'Spätschicht']],kraemer:[[6,13,'Frühschicht'],[13,20,'Spätschicht']],huehnerfarm:[[5,13,'Frühschicht'],[13,20,'Spätschicht']],viehhof:[[5,13,'Frühschicht (Melken)'],[13,20,'Spätschicht']]};
+function inWin(h,a,b){a=(a+24)%24;b=(b+24)%24;return a<=b?h>=a&&h<b:h>=a||h<b}
+function canWorkR(s){return s.job&&s.dayOff!==day()&&!minor(s)&&ageOf(s)<65&&!(s.preg&&s.preg.wk>=34)&&!(s.wochenbett&&hAbs()<s.wochenbett)}
+function shiftOf(s){const b=s.job&&bById.get(s.job);if(!b||!SHIFTS[b.t]||b.built<1)return null;const ws=S.p.filter(p=>p.job===b.id&&!p.away&&!p.dead).sort((a,c)=>a.id-c.id),i=ws.indexOf(s);if(i<0)return null;const L=SHIFTS[b.t],k=(i+Math.floor(day()/7))%L.length;return{ws:L[k][0],we:L[k][1],lb:L[k][2],k}}
+function routineOf(s){const kid=isKid(s),old=ageOf(s)>=65;let ws=null,we=null,lb='';const sh=shiftOf(s);const wd=wday()<6;
+ if(s.job&&canWorkR(s)&&wd){if(sh){ws=sh.ws;we=sh.we;lb=sh.lb}else{const jb=bById.get(s.job),eve=jb&&BT[jb.t].hobby&&BT[jb.t].hobby.show;if(eve){if(wday()!==0){ws=16;we=23;lb='Abenddienst'}}else{ws=7;we=17;lb='Tagdienst'}}}
+ let wake,sl;if(ws!=null&&ws<=9){wake=ws-1.5;sl=wake-8}else if(ws!=null&&we>=21){sl=we+1;wake=sl+8}else{wake=kid?7:old?7.5:6.5;sl=kid?20:22}
+ return{ws,we,lb,wake:(wake+24)%24,sl:(sl+24)%24}}
+var R_SELF={eat:1,water:1,wash:1,shower:1,groom:1,bathe:1,buy:1,cook:1};
+var R_FREE={leisure:1,hobby:1,social:1,visit:1,interact:1,home:1,fest:1,play:1,musik:1,picknick:1,drink:1,sit:1,write:1,walk:1,sauna:1,mass:1,tidy:1};
+function rPhase(s,h,R){if(inWin(h,R.sl,R.wake))return'sleep';if(R.ws!=null&&inWin(h,R.ws,R.we))return'work';if(inWin(h,R.wake,R.wake+1))return'morgen';if(R.we!=null&&inWin(h,R.we,R.we+1.2))return'abend';return'frei'}
+{const _op=options;options=function(s){let O=_op(s);try{if(s.ctrl&&s.freeWill===false)return O;const h=hod(),n=s.n,R=routineOf(s),ph=rPhase(s,h,R);s._rph=ph;s._rt=R;
+  const sh=shiftOf(s);if(sh&&canWorkR(s)){O=O.filter(o=>!(o[1].k==='work'||o[1].k==='fetch')||ph==='work');if(ph==='work'&&!O.some(o=>o[1].k==='work'))O.push([80+rnd()*12,{k:'work',bid:s.job}])}
+  for(const o of O){const k=o[1].k;
+   if(k==='sleep'){if(ph==='sleep')o[0]+=110;else if(n.e>30)o[0]-=90;continue}
+   if(ph==='sleep'){const urgent=(k==='eat'&&n.h<20)||(k==='water'&&n.d<20);if(!urgent)o[0]-=60;continue}
+   if(ph==='morgen'&&R_SELF[k])o[0]+=35;
+   if(ph==='work'){if(k==='work'||k==='fetch')o[0]+=40;else if(R_FREE[k])o[0]-=30}
+   if(ph==='abend'){if(k==='eat'||k==='buy'||k==='cook')o[0]+=30;else if(R_FREE[k])o[0]+=10}
+   if(ph==='frei'&&R_FREE[k])o[0]+=25}
+  // Selbstversorgung: leerer Vorratsschrank → einkaufen, auch für die Familie
+  const home=s.home&&bById.get(s.home);if(home&&!isKid(s)&&(ph==='morgen'||ph==='abend'||ph==='frei')&&(home.stock||0)<residents(home).length&&s.money>=bp()*2){const shp=nearest(s,b=>F(b).shop&&b.built>=1);if(shp&&h>=6&&h<21)O.push([55+rnd()*10,{k:'buy',bid:shp.id}])}
+ }catch(e){console.warn(e)}return O}}
+{const _ar=arrive;arrive=function(s){_ar(s);try{const t=s.task;if(t&&t.k==='work'&&s.act==='do'&&!t.jt){const sh=shiftOf(s);if(sh){const h=hod();let left=(sh.we-h+24)%24;s.left=clamp(left,.5,3);s.th=sh.lb+' – an die Arbeit.'}}}catch(e){}}}
+// Anzeige im Haushalt-Menü
+function shiftLbl(p){try{const R=routineOf(p);if(R.ws==null)return isKid(p)?' · Schlafenszeit '+R.sl+' Uhr':'';const f=x=>String(Math.floor(x)).padStart(2,'0');return ` · ${R.lb} ${f(R.ws)}–${f(R.we)} Uhr`}catch(e){return''}}
+function phaseTxt(p){return{sleep:'😴 Nachtruhe',work:'💼 Arbeitszeit',morgen:'🍞 Morgenroutine',abend:'🍲 Feierabend & Abendessen',frei:'🎈 Freizeit'}[p._rph]||''}
 
 })();
 </script>
