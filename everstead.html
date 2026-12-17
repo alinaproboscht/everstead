@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="88">
-<meta name="everstead-build" content="2026120188">
+<meta name="everstead-update" content="90">
+<meta name="everstead-build" content="2026120390">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -620,7 +620,7 @@ function villageCalc(){const B=S.b.filter(b=>b.built>=1),T=new Set(B.map(b=>b.t)
 const villageMood=()=>{if(S._vmT===(hAbs()|0)&&S._vm!=null)return S._vm;S._vd=villageCalc();S._vmT=hAbs()|0;S._vm=S._vd.sum;return S._vm};
 const goodsMood=()=>{if(S._gmT===(hAbs()|0)&&S._gm!=null)return S._gm;const n=Object.keys(RES).filter(k=>k!=='taler'&&(S.res[k]||0)>=1).length;S._gmN=n;S._gmT=hAbs()|0;S._gm=Math.min(4,n*.2);return S._gm};
 const workMood=()=>{if(S._wmT===(hAbs()|0)&&S._wm!=null)return S._wm;const A=S.p.filter(s=>!isKid(s)&&ageOf(s)<65),e=A.filter(s=>s.job).length;S._wmR=A.length?e/A.length:1;S._wmT=hAbs()|0;S._wm=3*S._wmR;return S._wm};
-function moodOf(s){const n=s.n;let m=(n.h+n.e+n.s+n.f+(n.y==null?70:n.y))/5-(n.d!=null&&n.d<20?(20-n.d)*.25:0)+(s.home?6:-15)+(s.partner?5:0)-(s.sick?10:0)+luxMood()+(S.rep||0)*.05+vehMood()+emSum(s)+comfortMood(s)+greenMood(s)+foodMood()+villageMood()+goodsMood()+workMood();return clamp(m,0,100)}
+function moodOf(s){const n=s.n;let m=(n.h+n.e+n.s+n.f+(n.y==null?70:n.y))/5-(n.d!=null&&n.d<20?(20-n.d)*.25:0)+(s.home?6:-15)+(s.partner?5:0)-(s.sick?10:0)+luxMood()+(S.rep||0)*.05+cvMood()+gpMood(s)+vehMood()+emSum(s)+comfortMood(s)+greenMood(s)+foodMood()+villageMood()+goodsMood()+workMood();return clamp(m,0,100)}
 
 // Orte & Ziele
 function locOf(t){if(t.bid){const b=bById.get(t.bid);return b?{x:b.x,y:b.y,b}:null}return{x:t.x,y:t.y}}
@@ -840,7 +840,7 @@ function updB0(b,dh){
 // ===== U59: Produktivität je Betrieb und Vergrößerung =====
 const GROW_MAX=3,GROW_AT=.97,GROW_MINH=10;
 const LVLN=['','I','II','III'];
-function lvlProd(b){return (1+.25*((b.lvl||1)-1))*(uhrOn()?1.05:1)}
+function lvlProd(b){return (1+.25*((b.lvl||1)-1))*(1+cvBonus(b.t))*gpProd(b)*(uhrOn()?1.05:1)}
 function bOpen(b){const h=hod(),T=BT[b.t],eve=T.hobby&&T.hobby.show;return eve?wday()!==0&&h>=16&&h<23:wday()<6&&h>=7&&h<17}
 function prodable(b){const T=F0(b);return b.built>=1&&!!T.wh&&!!T.slots&&!BT[b.t].builder}
 function updB(b,dh){const pre=b.built>=1,w=b._w||0;updB0(b,dh);if(!pre||!prodable(b)||!bOpen(b))return;const st=b.st||'';if(st.startsWith('Lager voll'))return;
@@ -920,7 +920,7 @@ function goalMet(s,g){let ok=false;
  if(g==='heiraten')ok=s.married;else if(g==='familie')ok=S.p.some(c=>c.parents.includes(s.id));else if(g==='haus')ok=S.b.some(b=>b.owner===s.id);
  else if(g==='reich')ok=s.money>=200;else if(g==='freunde')ok=Object.values(s.rel).filter(r=>r.f>=40).length>=4;else if(g==='meister')ok=s.skill>=150;return ok}
 function checkGoal(s){const g=s.goal;if(goalMet(s,g)){log(`⭐ ${nm(s)} hat sich einen Wunsch erfüllt: ${GOALS[g]}.`,s.id);story(s,'⭐',`erfüllte sich einen Lebenstraum: ${GOALS[g]}`);mem(s,'hat sich einen Wunsch erfüllt: '+GOALS[g]);s.rep+=5;s.n.f=100;s.goal=pick(Object.keys(GOALS).filter(x=>x!==g&&!goalMet(s,x)))||'freunde'}}
-function hourly(){try{whSync()}catch(e){console.warn(e)}try{evHourly()}catch(e){console.warn(e)}try{fullBaths()}catch(e){console.warn(e)}for(const b of S.b)if(b.plan&&!b.plan.tidy){b.plan.tidy=1;try{if(tidyPlan(b.plan))b._pa=null}catch(e){}}assignHomes();assignJobs();rebalanceJobs();constructionHelpers();emHourly();famHourly();railTick();if(hod()%3===0)shiftWorkers();for(const b of S.b)if(b.built<1){const pb=b._pb==null?b.built:b._pb;b.rate=(b.rate||0)*.6+Math.max(0,b.built-pb)*.4;b._pb=b.built};moreArrivals();extraJobs();kidsToSchool();if(hod()===6)autoGrow();foodHourly();greenCalc();let m=0;for(const s of S.p){s.mood=moodOf(s);m+=s.mood}S.mood=S.p.length?m/S.p.length:0;S._mh=(S._mh||[]);S._mh.push(Math.round(S.mood*10)/10);if(S._mh.length>48)S._mh.shift();for(let i=0;i<W*H;i++)S.traffic[i]*=.985}
+function hourly(){try{whSync()}catch(e){console.warn(e)}try{evHourly()}catch(e){console.warn(e)}if(hod()===7)try{cvDaily()}catch(e){console.warn(e)}if(hod()%4===0)try{fearTick()}catch(e){console.warn(e)}try{fullBaths()}catch(e){console.warn(e)}for(const b of S.b)if(b.plan&&!b.plan.tidy){b.plan.tidy=1;try{if(tidyPlan(b.plan))b._pa=null}catch(e){}}assignHomes();assignJobs();rebalanceJobs();constructionHelpers();emHourly();famHourly();railTick();if(hod()%3===0)shiftWorkers();for(const b of S.b)if(b.built<1){const pb=b._pb==null?b.built:b._pb;b.rate=(b.rate||0)*.6+Math.max(0,b.built-pb)*.4;b._pb=b.built};moreArrivals();extraJobs();kidsToSchool();if(hod()===6)autoGrow();foodHourly();greenCalc();let m=0;for(const s of S.p){s.mood=moodOf(s);m+=s.mood}S.mood=S.p.length?m/S.p.length:0;S._mh=(S._mh||[]);S._mh.push(Math.round(S.mood*10)/10);if(S._mh.length>48)S._mh.shift();for(let i=0;i<W*H;i++)S.traffic[i]*=.985}
 let lastHour=-1,lastDay=-1;
 function update(dt){
  S.t+=dt;const dh=dt/HOUR;
@@ -2048,7 +2048,7 @@ function regionsDaily(){if(!S.regions)initRegions();const list=Object.values(S.r
   const k=pick(da.sells.filter(x=>db.buys.includes(x)).concat(da.sells));S.rtrades.push({a:a.id,b:b.id,k,d:day(),sea:!!(da.sea||db.sea||da.overseas||db.overseas)});a.wealth+=20;b.wealth+=10}
  const happy=list.filter(r=>r.mood>68&&!TD(r.id).overseas);if(happy.length&&rnd()<.35){const v=S.b.find(vacant);if(v&&S.mood>40){const r=pick(happy);arrivals(v);const nw=S.p[S.p.length-1];if(nw){for(const p of S.p.filter(p=>p.home===v.id))p.origin=TD(r.id).n;log(`🧳 Eine Familie aus ${TD(r.id).n} zieht nach ${S.name}.`,nw.id)}}}}
 // ---- Kolonien ----
-function colonySite(x,y){if(!WORLD||!WORLD.t[y*WW+x])return 'Kolonien entstehen auf Land.';if(!S.explore.known[y*WW+x])return 'Dieses Land ist noch unerforscht.';
+function colonySite(x,y){return 'Everstead gründet keine Kolonien – fremde Länder gehören ihren Bewohnern. Besucht sie als Gäste: Welt → Regionen → Land antippen.';if(!WORLD||!WORLD.t[y*WW+x])return 'Kolonien entstehen auf Land.';if(!S.explore.known[y*WW+x])return 'Dieses Land ist noch unerforscht.';
  if(Math.hypot(x-WORLD.home[0],y-WORLD.home[1])<10)return 'Zu nah an der Heimat.';for(const l of WORLD.lands)if(Math.hypot(l.x-x,l.y-y)<7)return `Zu nah an ${cultOf(l).n}.`;
  for(const r of Object.values(S.regions||{})){const d=TD(r.id);if(d&&d.colony&&Math.hypot(d.cx-x,d.cy-y)<7)return 'Hier gibt es schon eine Kolonie.'}if(!wport(x,y))return 'Kein Zugang zum Meer.';return null}
 function colonists(n){const ok=p=>!p.away&&!p.ctrl&&!p.fav&&!isKid(p)&&ageOf(p)>=18&&ageOf(p)<50&&!p.preg&&!S.p.some(k=>(k.parents||[]).includes(p.id)&&ageOf(k)<16);
@@ -2057,13 +2057,13 @@ function colonists(n){const ok=p=>!p.away&&!p.ctrl&&!p.fav&&!isKid(p)&&ageOf(p)>
 function foundColony(x,y,name){const why=colonySite(x,y);if(why)return why;const sh=S.ships.find(s=>s.state==='dock');if(!sh)return 'Ein Schiff muss im Hafen liegen.';const cost={taler:300,brot:30,bretter:20,werkzeug:4};if(!afford(cost))return 'Benötigt: 300 Taler, 30 Brot, 20 Bretter, 4 Werkzeug.';
  const ppl=colonists(6);if(ppl.length<4)return 'Es finden sich nicht genug Auswanderer (mind. 4 freie Erwachsene ohne kleine Kinder).';pay(cost);
  const id='kol_'+(S.rid=(S.rid||1)+1),biome=WORLD.t[y*WW+x],sells=biome===4?['salz','gewuerze']:biome===3?['holz','zucker']:biome===5||biome===6?['holz','fisch']:['getreide','holz','fisch'];
- const nm2=(name||'').trim()||('Neu-'+S.name);TOWNS.push({id,n:nm2,i:'🏕️',d:`Eure Kolonie – gegründet ${year()}.`,side:'n',days:4,sea:1,overseas:1,colony:1,cx:x,cy:y,sells,buys:['werkzeug','kleidung','brot','bretter']});
+ const nm2=(name||'').trim()||('Neu-'+S.name);TOWNS.push({id,n:nm2,i:'🤝',d:`Partnerort – eure Ausgewanderten leben dort als Gäste der Einheimischen (seit ${year()}).`,side:'n',days:4,sea:1,overseas:1,colony:1,cx:x,cy:y,sells,buys:['werkzeug','kleidung','brot','bretter']});
  S.towns.push({id,rel:90,treaty:true,f:Object.fromEntries(TRADEABLE.map(k=>[k,1]))});S.colonies=S.colonies||[];S.colonies.push({id,n:nm2,cx:x,cy:y,sells});
  S.regions[id]={id,pop:ppl.length,wealth:100,mood:70,hist:[],ev:[],need:{},lm:[],era:eraOf(),style:'kolonie'};S.emig=S.emig||[];
  for(const p of ppl){story(p,'🏕️',`wanderte aus und gründete mit anderen die Kolonie ${nm2}`);S.emig.push({id:p.id,fn:p.fn,ln:p.ln,to:nm2,d:day()});if(p.partner&&!ppl.includes(pById.get(p.partner))){const q=pById.get(p.partner);if(q)q.partner=0}}
  const ids=new Set(ppl.map(p=>p.id));S.p=S.p.filter(p=>!ids.has(p.id));for(const p of S.p)for(const id2 of ids)delete p.rel[id2];index();
  log(`🏕️ ${ppl.length} Auswanderer stechen mit der „${sh.name}“ in See und gründen die Kolonie ${nm2}!`);reveal(x,y,6);return null}
-function restoreColonies(){for(const c of S.colonies||[]){if(TOWNS.some(t=>t.id===c.id))continue;TOWNS.push({id:c.id,n:c.n,i:'🏕️',d:'Eure Kolonie.',side:'n',days:4,sea:1,overseas:1,colony:1,cx:c.cx,cy:c.cy,sells:c.sells,buys:['werkzeug','kleidung','brot','bretter']})}}
+function restoreColonies(){for(const c of S.colonies||[]){if(TOWNS.some(t=>t.id===c.id))continue;TOWNS.push({id:c.id,n:c.n,i:'🤝',d:'Partnerort – eure Ausgewanderten leben dort friedlich als Gäste.',side:'n',days:4,sea:1,overseas:1,colony:1,cx:c.cx,cy:c.cy,sells:c.sells,buys:['werkzeug','kleidung','brot','bretter']})}}
 const _townBuyR=townBuy;townBuy=function(t,k){return _townBuyR(t,k)*needMul(t.id,k)};
 
 // ===== Fortbewegungsmittel & Handwerksbetriebe =====
@@ -5333,7 +5333,7 @@ function regBlock(id){const r=S.regions&&S.regions[id];if(!r)return '';const d=T
  const needs=Object.entries(r.need).filter(([,n])=>n.until>=now&&n.m>1.25).map(([k,n])=>`<span class="gp hot">${RES[k][0]} ${RES[k][1]} ×${n.m.toFixed(1).replace('.',',')}</span>`).join('');
  return `${url?`<img class="dio" src="${url}" alt="Ansicht von ${esc(d.n)}">`:''}<div class="stats"><div><b>${r.pop.toLocaleString('de-DE')}</b><span>Einwohner ${tr>0?'↗':tr<0?'↘':'→'}</span></div><div><b>${r.mood>70?'😊':r.mood>45?'🙂':'😟'} ${Math.round(r.mood)}</b><span>Stimmung</span></div><div><b>${ERAS[r.era||0].i}</b><span>${ERAS[r.era||0].n}</span></div></div>${spark}
  <p class="hint">${esc(STYLE_NAME[r.style]||'')}${r.lm.length?' · Wahrzeichen: '+r.lm.map(esc).join(', '):''}</p>${needs?`<div class="tg"><span>Gerade gefragt:</span>${needs}</div>`:''}
- ${r.ev.length?`<ul class="memo">${r.ev.slice(0,4).map(e=>`<li>${e.i} Tag ${e.d+1}: ${esc(e.n)}</li>`).join('')}</ul>`:''}${d.colony?`<p class="hint">🏕️ Eure Kolonie schickt regelmäßig ${d.sells.map(k=>RES[k][1]).join(' und ')} – bisher ${r.sent||0} Einheiten.</p>`:''}`}
+ ${r.ev.length?`<ul class="memo">${r.ev.slice(0,4).map(e=>`<li>${e.i} Tag ${e.d+1}: ${esc(e.n)}</li>`).join('')}</ul>`:''}${d.colony?`<p class="hint">🤝 Euer Partnerort schickt regelmäßig ${d.sells.map(k=>RES[k][1]).join(' und ')} – bisher ${r.sent||0} Einheiten.</p>`:''}`}
 const _wCard0=wCard;
 wCard=function(){if(!S.regions)initRegions();const k=WV.card.k;const tabs=`<div class="seg"><button data-w="fleet" class="${k==='fleet'?'on':''}">⛵ Flotte</button><button data-w="regs" class="${k==='regs'?'on':''}">🌍 Regionen</button></div>`;
  if(k==='regs'){const list=Object.values(S.regions).sort((a,b)=>b.pop-a.pop);$('wcard').innerHTML=tabs+`<h3>Lebendige Welt</h3><p class="hint">Alle Regionen wachsen, feiern, bauen und handeln auch ohne dich. Tippe eine Region an.</p>`+list.map(r=>{const d=TD(r.id);if(!d)return '';const e=r.ev[0];
@@ -5342,7 +5342,7 @@ wCard=function(){if(!S.regions)initRegions();const k=WV.card.k;const tabs=`<div 
    ${t?`<div class="rel">Beziehung ${bar(t.rel,t.rel>=50?'var(--ok)':'var(--warn)')} <b>${Math.round(t.rel)}</b>${t.treaty?' · 🤝':''}</div><div class="acts"><button data-w="rtreaty" ${t.treaty?'disabled':''}>🤝 Abkommen (60)</button><button data-w="rgift">🎁 Geschenk (20)</button>${d.overseas&&!d.colony?`<button data-w="land" data-v="${id}">⛵ Seehandel</button>`:''}</div>`:''}`;return}
  _wCard0();const el=$('wcard');if(k==='fleet')el.insertAdjacentHTML('afterbegin',tabs);
  if(k==='land'){const id=WV.card.id;el.insertAdjacentHTML('afterbegin',tabs);const th=el.querySelector('.th');if(th)th.insertAdjacentHTML('afterend',regBlock(id))}
- if(k==='exp'&&WV.card.tx!=null){const x=WV.card.tx,y=WV.card.ty;const why=colonySite(x,y);el.insertAdjacentHTML('beforeend',`<div class="rform"><h4>🏕️ Kolonie gründen</h4>${why?`<p class="hint">${esc(why)}</p>`:`<p class="hint">Mit einem Schiff, 4–6 Auswanderern, 300 Taler, 30 Brot, 20 Brettern und 4 Werkzeug gründest du hier eine Tochtersiedlung. Sie wächst selbstständig und schickt Waren.</p><label class="sel">Name<input id="colname" maxlength="24" placeholder="Neu-${esc(S.name)}"></label><button class="pri" data-w="colony">🏕️ Kolonie gründen</button>`}</div>`)}};
+ if(k==='exp'&&WV.card.tx!=null){const x=WV.card.tx,y=WV.card.ty;const why=colonySite(x,y);el.insertAdjacentHTML('beforeend',`<div class="rform"><h4>🤝 Fremde Länder</h4>${why?`<p class="hint">${esc(why)}</p>`:`<p class="hint">Mit einem Schiff, 4–6 Auswanderern, 300 Taler, 30 Brot, 20 Brettern und 4 Werkzeug gründest du hier eine Tochtersiedlung. Sie wächst selbstständig und schickt Waren.</p><label class="sel">Name<input id="colname" maxlength="24" placeholder="Neu-${esc(S.name)}"></label><button class="pri" data-w="colony">🏕️ Kolonie gründen</button>`}</div>`)}};
 const _wAct0=wAct;
 wAct=function(a,v){if(a==='regs'){WV.card={k:'regs'};return wCard()}if(a==='reg'){WV.card={k:'reg',id:v};return wCard()}
  if(a==='rtreaty'||a==='rgift'){const t=TS(WV.card.id),e=a==='rtreaty'?treaty(t):giftTown(t);if(e)toast(e);return wCard()}
@@ -6047,6 +6047,110 @@ function evBadge(){let el=$('evbtn');const n=(S.evq||[]).length;if(!el){el=docum
 {const st=document.createElement('style');st.textContent=`#evbtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:40;border:0;border-radius:22px;padding:8px 12px;font-size:20px;background:#f6e7c1;box-shadow:0 3px 12px rgba(0,0,0,.3);animation:evp 1.6s ease-in-out infinite}#evbtn b{font-size:13px;margin-left:4px;background:#b8322a;color:#fff;border-radius:10px;padding:1px 6px}@keyframes evp{50%{transform:scale(1.08)}}
 .sh.evs .evi{font-size:46px;text-align:center;margin:-4px 0 2px}.sh.evs h3{text-align:center}.sh.evs .evt{line-height:1.45;margin:6px 2px 12px;font-size:15px}.sh.evs button{display:block;width:100%;text-align:left;margin:6px 0}`;document.head.appendChild(st)}
 setTimeout(()=>{try{evBadge()}catch(e){}},2000);
+// ===== U89: Fremde Länder als Gast besuchen – Gepflogenheiten respektieren, nur gegenseitig förderlicher Austausch, keine Kolonien =====
+const CUSTOMS={
+ palmen:{q:[['Beim Anlegen am Strand …',['👣 Barfuß an Land gehen, wie es dort Brauch ist','🥾 Mit Stiefeln an Land stapfen'],0],['Das Festessen wird auf Blättern serviert …',['🍃 Mit den Händen essen, wie die Gastgeber','🍴 Nach eigenem Besteck fragen'],0]],like:['werkzeug','kleidung'],tabu:[],
+  give:[{t:40,n:'Gewürzgärten',d:'Mischkultur mit Kräutern: Gemüsegärten und Großer Garten +20 %.',b:{gemuese:.2,garten:.2},our:'Mühlenbau'},{t:70,n:'Muschelmusik & Strandtanz',d:'Ein neues Fest im Dorf: dauerhaft etwas bessere Stimmung.',m:2,our:'Glockenspiel'}]},
+ wueste:{q:[['Zur Begrüßung …',['🤲 Die Hand aufs Herz legen','🤝 Kräftig die Hand schütteln'],0],['Man bietet euch Tee an …',['🫖 Drei Gläser in Ruhe trinken','⏱️ Ablehnen – man hat es eilig'],0]],like:['holz','bretter'],tabu:['wein'],
+  give:[{t:40,n:'Bewässerung mit Schöpfrädern',d:'Bauernhof, Weinberg und Olivenhain +15 %.',b:{bauernhof:.15,weinberg:.15,olivenhain:.15},our:'Fachwerkbau'},{t:70,n:'Sternkunde',d:'Uhrmacherei +20 % und Schule lehrt besser.',b:{uhrmacher:.2,schule:.1},our:'Buchdruck'}]},
+ pagoden:{q:[['Bei der Begrüßung …',['🙇 Sich leicht verbeugen','👋 Freundschaftlich auf die Schulter klopfen'],0],['Euer Geschenk übergebt ihr …',['🎁 Mit beiden Händen und einem Lächeln','🤾 Lässig mit einer Hand'],0]],like:['werkzeug','wein'],tabu:[],
+  give:[{t:40,n:'Feine Seidenweberei',d:'Tuchmacherei, Seidenstickerei und Schneiderei +20 %.',b:{weberei:.2,seidensticker:.2,schneider:.2},our:'Brotbacken im Steinofen'},{t:70,n:'Teezeremonie',d:'Gelassenheit im Dorf: dauerhaft bessere Stimmung.',m:2,our:'Chorgesang'}]},
+ kuppeln:{q:[['Auf dem Basar …',['☕ Erst Tee trinken und plaudern, dann handeln','💰 Sofort über Preise reden'],0],['Am wöchentlichen Ruhetag …',['🕊️ Ruhen wie die Gastgeber','📦 Trotzdem Waren anbieten'],0]],like:['tuch','salz'],tabu:['wein'],
+  give:[{t:40,n:'Badekultur',d:'Badehaus +20 % und dauerhaft etwas bessere Stimmung.',b:{badehaus:.2},m:1,our:'Käserei'},{t:70,n:'Feinmechanik',d:'Uhrmacherei und Schmiede +12 %.',b:{uhrmacher:.12,schmiede:.12},our:'Holzschnitzerei'}]},
+ vulkan:{q:[['Der Feuerberg ist ihnen heilig …',['🙏 Nur mit Erlaubnis und Begleitung hinaufgehen','🧗 Allein hinaufsteigen, um die Aussicht zu sehen'],0],['Beim Erntetanz …',['💃 Mittanzen, wenn man eingeladen wird','📝 Abseits stehen und Notizen machen'],0]],like:['brot','kleidung'],tabu:[],
+  give:[{t:40,n:'Heilkräuter der Hänge',d:'Heilerhaus und Apotheke +25 %.',b:{heiler:.25,apotheke:.25},our:'Imkerei'},{t:70,n:'Feuer-Erntetanz',d:'Ein Erntefest mehr im Jahr: dauerhaft bessere Stimmung.',m:2,our:'Weinbau'}]},
+ fjorde:{q:[['Als Gast im Langhaus …',['🔥 Erst am Feuer Platz nehmen, dann reden','📜 Gleich die Geschäfte besprechen'],0],['Beim Fischfang am Morgen …',['🚣 Mitrudern und helfen','🛏️ Ausschlafen und an Land warten'],0]],like:['brot','wein'],tabu:[],
+  give:[{t:40,n:'Fischräuchern',d:'Fischerei und Fischlokal +20 %.',b:{fischerei:.2,fischlokal:.2},our:'Gemüseanbau'},{t:70,n:'Langhaus-Zimmerei',d:'Holzfäller, Sägewerk und Werft +15 %.',b:{holz:.15,saege:.15,werft:.15},our:'Glasbläserei'}]}};
+const cvKey=id=>{const k=regionStyleOf(id);return CUSTOMS[k]?k:null};
+const cvSt=id=>{S.cult=S.cult||{};return S.cult[id]||(S.cult[id]={trust:0,got:[],visits:0,busy:0,pend:null})};
+function cvBonus(t){return (S.cultB&&S.cultB[t])||0}
+function cvMood(){return Math.min(6,S.cultM||0)}
+function cvApply(g){S.cultB=S.cultB||{};for(const[k,v]of Object.entries(g.b||{}))S.cultB[k]=(S.cultB[k]||0)+v;if(g.m)S.cultM=(S.cultM||0)+g.m}
+function cvVisit(id){const k=cvKey(id),C=CUSTOMS[k],st=cvSt(id),d=TD(id),V=WV.cv||{};if(!k)return 'Hier gibt es keine bekannten Gepflogenheiten.';
+ if(st.busy)return 'Eure Gesandtschaft ist bereits unterwegs.';if(!S.b.some(b=>BT[b.t].port&&b.built>=1))return 'Für die Reise braucht ihr einen Hafen.';if(!S.ships.some(s=>s.state==='dock'))return 'Es muss ein Schiff im Hafen liegen.';
+ if(V.id!==id||V.a.some(x=>x==null))return 'Bitte zuerst alle Fragen zu den Gepflogenheiten beantworten.';if(!V.g)return 'Bitte ein Gastgeschenk wählen.';
+ if((S.res[V.g]||0)<10)return `Für das Geschenk braucht ihr 10 ${RES[V.g][1]}.`;if(S.res.taler<40)return 'Die Reise kostet 40 Taler.';
+ S.res[V.g]-=10;flow('cons',V.g,10);S.res.taler-=40;flow('out','Gesandtschaft',40);
+ let dt=0,notes=[];C.q.forEach((q,i)=>{if(V.a[i]===q[2]){dt+=15;notes.push('✔ '+q[1][q[2]].replace(/^\S+\s/,''))}else{dt-=8;notes.push('✘ '+q[1][V.a[i]].replace(/^\S+\s/,'')+' – das sorgte für Stirnrunzeln')}});
+ if(C.tabu.includes(V.g)){dt-=20;notes.push(`✘ ${RES[V.g][1]} gelten dort als unpassendes Geschenk`)}else if(C.like.includes(V.g)){dt+=15;notes.push(`✔ ${RES[V.g][1]} sind dort sehr willkommen`)}else{dt+=5;notes.push(`• ${RES[V.g][1]} werden höflich angenommen`)}
+ st.busy=hAbs()+Math.max(2,d.days)*24;st.pend={dt,notes};st.visits++;WV.cv=null;log(`⛵ Eine Gesandtschaft reist als Gast nach ${d.i} ${d.n} – zurück in etwa ${Math.round(Math.max(2,d.days))} Tagen.`);return null}
+function cvDaily(){if(!S.cult)return;for(const[id,st]of Object.entries(S.cult)){if(!st.busy||hAbs()<st.busy)continue;const d=TD(id);st.busy=0;const p=st.pend||{dt:0,notes:[]};st.pend=null;
+  st.trust=clamp(st.trust+p.dt,0,100);const t=TS(id);if(t)t.rel=clamp(t.rel+p.dt*.5,0,100);
+  const txt=`${d.i} Die Gesandtschaft ist aus ${d.n} zurück (Vertrauen ${p.dt>=0?'+':''}${p.dt} → ${Math.round(st.trust)}): ${p.notes.join(' · ')}`;log(txt);(S.chron=S.chron||[]).unshift({d:day(),t:txt});toast(`${d.i} Zurück aus ${d.n}: Vertrauen ${p.dt>=0?'+':''}${p.dt}`);if(p.dt>0)for(const s of S.p)if(!s.dead&&rnd()<.3)addM(s,'kultur')}}
+function cvSwap(id,i){const k=cvKey(id),g=CUSTOMS[k].give[i],st=cvSt(id),d=TD(id);if(st.got.includes(i))return 'Bereits ausgetauscht.';if(st.trust<g.t)return `Erst ab ${g.t} Vertrauen.`;
+ const want=d.buys&&d.buys[0]||'brot';if((S.res[want]||0)<15)return `Als Dank für euer Wissen wünschen sie sich 15 ${RES[want][1]}.`;S.res[want]-=15;flow('cons',want,15);
+ st.got.push(i);cvApply(g);evMood('kultur');const txt=`🤝 Austausch mit ${d.n}: Ihr lernt „${g.n}“ – sie lernen von euch ${g.our}. ${g.d}`;log(txt);(S.chron=S.chron||[]).unshift({d:day(),t:txt});return null}
+function cvBlock(id){const k=cvKey(id);if(!k)return '';const C=CUSTOMS[k],st=cvSt(id),d=TD(id),V=WV.cv&&WV.cv.id===id?WV.cv:(WV.cv={id,a:C.q.map(()=>null),g:null});
+ let h=`<div class="cvb"><h4>🧭 Als Gast besuchen</h4><p class="hint">${esc(d.n)} gehört seinen Bewohnern. Wer dort willkommen sein will, achtet ihre Gepflogenheiten. Vertrauen <b>${Math.round(st.trust)}</b>/100${st.visits?` · ${st.visits} Besuch${st.visits>1?'e':''}`:''}</p>`;
+ if(st.busy)h+=`<p class="hint">⛵ Eure Gesandtschaft ist unterwegs – zurück in etwa ${Math.max(0,Math.ceil((st.busy-hAbs())/24))} Tagen.</p>`;
+ else{h+=C.q.map((q,i)=>`<div class="cvq"><b>${q[0]}</b>${q[1].map((o,j)=>`<button data-w="cvq" data-v="${i}:${j}" class="${V.a[i]===j?'on':''}">${o}</button>`).join('')}</div>`).join('');
+  const gs=TRADEABLE.filter(k2=>k2!=='taler'&&(S.res[k2]||0)>=10).slice(0,40);h+=`<div class="cvq"><b>Gastgeschenk (10 Stück)</b><div class="cvg">${gs.map(k2=>`<button data-w="cvg" data-v="${k2}" class="${V.g===k2?'on':''}">${RES[k2][0]} ${RES[k2][1]}</button>`).join('')||'<span class="hint">Nichts mit 10 Stück im Lager.</span>'}</div></div>`;
+  h+=`<button class="pri" data-w="cvgo">⛵ Gesandtschaft losschicken (40 Taler)</button>`}
+ h+=`<h4>🤝 Austausch zum gegenseitigen Nutzen</h4>`+C.give.map((g,i)=>{const got=st.got.includes(i);return `<div class="cvx ${got?'got':''}"><b>${got?'✅':st.trust>=g.t?'🔓':'🔒'} ${esc(g.n)}</b><span>${esc(g.d)} Im Gegenzug: ${esc(g.our)}.</span>${got?'':`<button data-w="cvx" data-v="${i}" ${st.trust>=g.t?'':'disabled'}>${st.trust>=g.t?`Austauschen (15 ${RES[d.buys&&d.buys[0]||'brot'][1]})`:`ab ${g.t} Vertrauen`}</button>`}</div>`}).join('');
+ return h+'</div>'}
+{const _wc=wCard;wCard=function(){_wc();try{if(WV.card&&WV.card.k==='reg'&&cvKey(WV.card.id)){$('wcard').insertAdjacentHTML('beforeend',cvBlock(WV.card.id))}}catch(e){console.warn(e)}};
+ const _wa=wAct;wAct=function(a,v){if(a==='cvq'){const[i,j]=v.split(':').map(Number);WV.cv.a[i]=j;return wCard()}if(a==='cvg'){WV.cv.g=v;return wCard()}
+  if(a==='cvgo'){const e=cvVisit(WV.card.id);toast(e?'⚠ '+e:'⛵ Die Gesandtschaft legt ab.');return wCard()}if(a==='cvx'){const e=cvSwap(WV.card.id,+v);toast(e?'⚠ '+e:'🤝 Austausch vereinbart!');return wCard()}return _wa(a,v)}}
+{const st=document.createElement('style');st.textContent=`.cvb{margin-top:12px;border-top:1px solid rgba(0,0,0,.12);padding-top:8px}.cvq{margin:8px 0}.cvq b{display:block;margin-bottom:4px}.cvq button,.cvg button{margin:3px 4px 3px 0;padding:6px 9px;border-radius:9px;border:1px solid rgba(0,0,0,.15);background:#fff8e6}.cvq button.on,.cvg button.on{background:#2f8a4a;color:#fff}.cvx{display:flex;flex-direction:column;gap:3px;padding:8px;margin:6px 0;border-radius:10px;background:rgba(0,0,0,.04)}.cvx.got{background:rgba(47,138,74,.12)}.cvx span{font-size:13px}`;document.head.appendChild(st)}
+EVENTS.gaeste={i:'🧑‍🤝‍🧑',t:'Gäste aus der Ferne',w:2,cond:()=>Object.entries(S.cult||{}).some(([id,s])=>s.trust>=30&&TD(id)),mk(){const L=Object.entries(S.cult).filter(([id,s])=>s.trust>=30&&TD(id));return{id:pick(L)[0]}},
+ txt:c=>{const d=TD(c.id);return `Eine kleine Gruppe aus <b>${d.i} ${esc(d.n)}</b> besucht Everstead. Sie möchten sehen, wie ihr lebt – und bringen Lieder und Geschichten mit.`},
+ opts:c=>[{l:'🎊 Willkommensfest (30 Taler)',dis:S.res.taler<30,f(){evPayT(30);const st=cvSt(c.id);st.trust=Math.min(100,st.trust+8);evMood('kultur');repAdd(3);return 'Ein Abend voller fremder Klänge – beide Seiten lernen viel voneinander.'}},
+  {l:'🚶 Durchs Dorf führen',f(){const st=cvSt(c.id);st.trust=Math.min(100,st.trust+4);return 'Die Gäste bewundern Mühle und Markt und bedanken sich herzlich.'}},
+  {l:'🙂 Freundlich grüßen',f:()=>'Die Gäste sehen sich um und reisen weiter.'}]};
+// ===== U90: Sorgen, Glückspunkte & Talente =====
+Object.assign(MOODLET,{erleichtert:{i:'😮‍💨',n:'Erleichtert',v:8,h:24,e:'glueck'},getroestet:{i:'🫂',n:'Getröstet worden',v:5,h:12,e:'glueck'},talent:{i:'🌟',n:'Neues Talent',v:10,h:48,e:'inspiriert'}});
+function foodSum(){return FOODS().reduce((a,k)=>a+(S.res[k]||0),0)}
+function isAdult(s){return !isKid(s)&&ageOf(s)>=18}
+var FEARS={
+ hunger:{i:'🍞',n:'Angst, dass das Essen nicht reicht',c:s=>foodSum()<S.p.length*2,tip:'Mehr Nahrung herstellen oder einkaufen.'},
+ arbeit:{i:'🛠️',n:'Sorge, keine Arbeit zu finden',c:s=>isAdult(s)&&ageOf(s)<65&&!s.job&&!s.noJob,tip:'Arbeitsplatz zuweisen.',a:'Arbeit vermitteln',f(s){act('assignjob',s.id);return null}},
+ allein:{i:'💔',n:'Angst, allein zu bleiben',c:s=>isAdult(s)&&ageOf(s)>=22&&!s.partner&&Object.values(s.rel||{}).filter(r=>r.f>=40).length<2,tip:'Mit anderen bekannt machen.',a:'Bekannt machen',f(s){const p=S.p.filter(q=>q!==s&&!q.away&&isAdult(q)&&!q.partner&&q.g!==s.g).sort((a,b)=>Math.abs(ageOf(a)-ageOf(s))-Math.abs(ageOf(b)-ageOf(s)))[0]||S.p.find(q=>q!==s&&!q.away&&isAdult(q));if(!p)return 'Niemand Passendes da.';queueCmd(s,{k:'interact',tid:p.id,ik:'reden'});return null}},
+ krank:{i:'🤒',n:'Sorge um die Gesundheit der Familie',c:s=>S.p.some(p=>p.sick&&p!==s&&(p.id===s.partner||p.parents.includes(s.id)||s.parents.includes(p.id))),tip:'Heilerhaus oder Apotheke bauen und besetzen.'},
+ winter:{i:'❄️',n:'Angst vor einem kalten Winter',c:s=>seasonIdx()===2&&(S.res.holz||0)<S.p.length*2,tip:'Holz für den Winter einlagern.'},
+ obdach:{i:'🏚️',n:'Sorge, kein eigenes Dach zu haben',c:s=>!s.home,tip:'Wohnhäuser bauen.'},
+ dunkel:{i:'🌙',n:'Angst im Dunkeln',c:s=>isKid(s)&&ageOf(s)>=3&&ageOf(s)<11,tip:'Eine Gute-Nacht-Geschichte hilft.',a:'Geschichte vorlesen',f(s){addM(s,'vorgelesen');return 'solved'}},
+ gebraucht:{i:'🧓',n:'Sorge, nicht mehr gebraucht zu werden',c:s=>ageOf(s)>=62,tip:'Um Rat fragen gibt Halt.',a:'Um Rat fragen',f(s){addM(s,'gelobt');return 'solved'}},
+ pruefung:{i:'📚',n:'Lampenfieber vor der Prüfung',c:s=>ageOf(s)>=10&&ageOf(s)<18&&S.b.some(b=>BT[b.t].school&&b.built>=1),tip:'Gemeinsam lernen hilft.',a:'Mut machen',f(s){addM(s,'gelobt');return 'solved'}}};
+var GP_W={inter:1,task:2,clothes:2,money:3,skill:4};
+var PERKS={
+ frohnatur:{i:'😄',n:'Frohnatur',c:8,d:'Dauerhaft +4 Stimmung.'},
+ gelassen:{i:'🧘',n:'Gelassenheit',c:6,d:'Sorgen belasten nur halb so stark.'},
+ fleissig:{i:'💪',n:'Fleißig',c:10,d:'+12 % Leistung am Arbeitsplatz.'},
+ daumen:{i:'🌱',n:'Grüner Daumen',c:8,d:'+20 % auf Höfen, Gärten, Weinberg und Hainen.'},
+ meisterhand:{i:'🔨',n:'Meisterhand',c:8,d:'+20 % in Werkstätten (Schmiede, Schneiderei, Uhrmacherei …).'},
+ herz:{i:'💖',n:'Großes Herz',c:6,d:'Trösten wirkt doppelt, Freunde freuen sich mit.'}};
+var FARMT=['bauernhof','gemuese','garten','weinberg','olivenhain','olivenfarm','imker','viehhof','schafsfarm','huehnerfarm','schweinezucht','eselfarm','weingut'];
+var CRAFTT=['schmiede','schneider','seidensticker','weberei','uhrmacher','wagnerei','bootsbauer','druckerei','radwerkstatt','zuckerbaecker','baeckerei','fleischer'];
+function hasP(s,k){return !!s.perk&&s.perk.includes(k)}
+function fearScore(s){const n=(s.fear||[]).filter(f=>!(f.calm>hAbs())).length+(s.fear||[]).filter(f=>f.calm>hAbs()).length*.4;return n*4*(hasP(s,'gelassen')?.5:1)}
+function gpMood(s){return (hasP(s,'frohnatur')?4:0)-fearScore(s)}
+function gpProd(b){const H=hAbs()|0;if(S._gpcT!==H){S._gpcT=H;const m={};const by={};for(const p of S.p)if(p.job&&p.perk&&p.perk.length)(by[p.job]=by[p.job]||[]).push(p);for(const[bid,L]of Object.entries(by)){const bb=bById.get(+bid);if(!bb)continue;let x=0;for(const p of L){if(hasP(p,'fleissig'))x+=.12;if(hasP(p,'daumen')&&FARMT.includes(bb.t))x+=.2;if(hasP(p,'meisterhand')&&CRAFTT.includes(bb.t))x+=.2}const n=Math.max(1,S.p.filter(p=>p.job===+bid).length);m[bid]=1+x/n}S._gpc=m}return (S._gpc&&S._gpc[b.id])||1}
+function gpAdd(s,n,why){s.gp=(s.gp||0)+n;s.gpT=(s.gpT||0)+n;if((s.ctrl||s.fav)&&why)toast(`🌟 ${s.fn}: +${n} Glückspunkte (${why})`)}
+function fearTick(){for(const s of S.p){if(s.away||s.dead)continue;s.fear=s.fear||[];
+  for(const f of s.fear.slice()){const F=FEARS[f.k];if(!F||!F.c(s)){s.fear=s.fear.filter(x=>x!==f);if(F){addM(s,'erleichtert');gpAdd(s,3,'Sorge überwunden');story(s,'😮‍💨',`ließ eine Sorge hinter sich: ${F.n}`)}}}
+  if(s.fear.length<2&&rnd()<.05){const L=Object.entries(FEARS).filter(([k,F])=>!s.fear.some(f=>f.k===k)&&!(s.fearCd&&s.fearCd[k]>hAbs())&&F.c(s));if(L.length){const[k]=pick(L);s.fear.push({k,t0:hAbs()});if(s.ctrl||s.fav)toast(`😟 ${s.fn} sorgt sich: ${FEARS[k].n}`)}}}fearBadge()}
+function fearSolve(s,k){s.fear=(s.fear||[]).filter(f=>f.k!==k);s.fearCd=s.fearCd||{};s.fearCd[k]=hAbs()+72;addM(s,'erleichtert');gpAdd(s,3,'Sorge überwunden');story(s,'😮‍💨',`ließ eine Sorge hinter sich: ${FEARS[k].n}`)}
+function comfort(s,k){const f=(s.fear||[]).find(x=>x.k===k);if(!f)return 'Diese Sorge ist schon vorbei.';if(f.calm>hAbs())return `${s.fn} ist schon beruhigt.`;const helper=S.p.filter(p=>p!==s&&!p.away&&isAdult(p)).sort((a,b)=>rel(b,s).f-rel(a,s).f)[0];
+ f.calm=hAbs()+24*(helper&&hasP(helper,'herz')?2:1);addM(s,'getroestet');if(helper){rel(s,helper).f=Math.min(100,rel(s,helper).f+4);return `${helper.fn} tröstet ${s.fn}.`}return `${s.fn} fühlt sich etwas besser.`}
+function fearAct(s,k){const F=FEARS[k];if(!F||!F.f)return null;const r=F.f(s);if(r==='solved'){fearSolve(s,k);return `${s.fn}: ${F.a} – Sorge verflogen!`}return r||`${s.fn}: ${F.a}`}
+function buyPerk(s,k){const P=PERKS[k];s.perk=s.perk||[];if(hasP(s,k))return 'Schon vorhanden.';if(s.perk.length>=3)return 'Höchstens drei Talente pro Person.';if((s.gp||0)<P.c)return `Es fehlen ${P.c-(s.gp||0)} Glückspunkte.`;s.gp-=P.c;s.perk.push(k);S._gpcT=-1;addM(s,'talent');story(s,P.i,`entwickelte das Talent „${P.n}“`);log(`${P.i} ${nm(s)} hat ein neues Talent: ${P.n}.`,s.id);return null}
+function pFears(s){const now=hAbs();const F=(s.fear||[]);
+ return `<h3>Sorgen</h3>${F.length?`<div class="wl">${F.map(f=>{const D=FEARS[f.k];if(!D)return '';return `<div class="wi fr"><span>${D.i}</span><b>${esc(D.n)}<small>${f.calm>now?' · beruhigt':''} · ${esc(D.tip)}</small></b><div class="fb"><button data-a="comfort" data-v="${f.k}" ${f.calm>now?'disabled':''}>Trösten</button>${D.a?`<button data-a="fearact" data-v="${f.k}">${D.a}</button>`:''}</div></div>`}).join('')}</div>`:'<p class="hint">Keine Sorgen – alles im Lot.</p>'}
+ <h3>Glückspunkte <small>· 🌟 ${s.gp||0}</small></h3><p class="hint">Erfüllte Wünsche und überwundene Sorgen bringen Glückspunkte. Damit lernt ${esc(s.fn)} Talente (max. 3).</p>
+ <div class="perks">${Object.entries(PERKS).map(([k,P])=>{const h=hasP(s,k);return `<button class="pk ${h?'on':''}" data-a="perk" data-v="${k}" ${h||(s.gp||0)<P.c||(s.perk||[]).length>=3?'disabled':''}><span>${P.i}</span><b>${P.n}</b><small>${h?'✔ gelernt':P.c+' 🌟'} · ${P.d}</small></button>`}).join('')}</div>`}
+{const _pe=pEmo;pEmo=function(s){return _pe(s)+pFears(s)}}
+{const _f=fulfil;fulfil=function(s,w){_f(s,w);gpAdd(s,GP_W[w.type]||1,'Wunsch erfüllt')}}
+{const _cg=checkGoal;checkGoal=function(s){const g=s.goal;_cg(s);if(s.goal!==g)gpAdd(s,10,'Lebenstraum erfüllt')}}
+{const _act=act;act=function(a,v,el){const s=ui.sel&&ui.sel.k==='s'&&pById.get(ui.sel.id);
+ if(a==='comfort'&&s){toast(comfort(s,v));return refresh(true)}if(a==='fearact'&&s){const r=fearAct(s,v);if(r)toast(r);return refresh(true)}if(a==='perk'&&s){const e=buyPerk(s,v);toast(e?'⚠ '+e:`🌟 ${s.fn} lernt ${PERKS[v].n}!`);return refresh(true)}return _act(a,v,el)}}
+function fearBadge(){let el=$('wbtn');if(!el){el=document.createElement('button');el.id='wbtn';el.onclick=e=>{e.stopPropagation();wishOverview()};document.body.appendChild(el)}const n=S.p.reduce((a,s)=>a+((s.fear||[]).filter(f=>!(f.calm>hAbs())).length),0);el.innerHTML=`💭${n?`<b>${n}</b>`:''}`;el.title='Wünsche & Sorgen im Dorf'}
+function wishOverview(){fearBadge();const now=hAbs(),o=[];const L=S.p.filter(s=>!s.away);const tot=L.reduce((a,s)=>a+(s.gpT||0),0);
+ for(const s of L)for(const f of s.fear||[]){const D=FEARS[f.k];if(!D)continue;o.push({l:`${D.i} ${s.fn}: ${D.n}${f.calm>now?' (beruhigt)':' – trösten'}`,dis:f.calm>now,f(){toast(comfort(s,f.k));wishOverview()}});if(D.a)o.push({l:`   ↳ ${D.a} (${s.fn})`,f(){const r=fearAct(s,f.k);if(r)toast(r);wishOverview()}})}
+ const W=[];for(const s of L)for(const w of s.wish||[])W.push([s,w]);W.sort((a,b)=>(GP_W[b[1].type]||1)-(GP_W[a[1].type]||1));
+ for(const[s,w]of W.slice(0,14))o.push({l:`${w.i} ${s.fn} wünscht sich: ${w.n} (+${GP_W[w.type]||1}🌟)`,f(){const e=wishCmd(s,w);toast(e||`${s.fn}: ${w.n}`)}});
+ const n=L.reduce((a,s)=>a+(s.fear||[]).length,0);sheet(`💭 Wünsche & Sorgen · ${n} Sorgen · 🌟 ${tot} gesammelt`,o.length?o:[{l:'Alle sind wunschlos glücklich.',dis:true,f(){}}])}
+{const st=document.createElement('style');st.textContent=`#wbtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 168px);z-index:40;border:0;border-radius:22px;padding:8px 12px;font-size:20px;background:#fff8e6;box-shadow:0 3px 12px rgba(0,0,0,.25)}#wbtn b{font-size:13px;margin-left:4px;background:#c07a1a;color:#fff;border-radius:10px;padding:1px 6px}.wi.fr b small{display:block;font-weight:400;opacity:.75;font-size:12px}.wi.fr .fb{display:flex;flex-direction:column;gap:4px;margin-left:auto}.wi.fr .fb button{white-space:nowrap;margin:0}.pk.on{opacity:1!important}.perks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.pk{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#fffaf0;gap:2px}.pk span{font-size:20px}.pk small{font-size:11px;opacity:.8}.pk.on{background:rgba(47,138,74,.14);border-color:#2f8a4a}.pk:disabled:not(.on){opacity:.55}`;document.head.appendChild(st)}
+setTimeout(()=>{try{fearBadge()}catch(e){}},1500);
 
 })();
 </script>

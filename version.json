@@ -1,7 +1,7 @@
 {
-  "build": 2026120188,
+  "build": 2026120390,
   "file": "everstead.html",
-  "notes": "Update 88: Dorf-Ereignisse mit Entscheidungen – Wanderhändler, Funkenflug, Dorffest, Unwetter, Funde, neue Familien, Nachbarschaftsstreit u. v. m.; friedliche Lösungen; Ansehen des Dorfes",
+  "notes": "Sorgen der Bewohner, Glückspunkte, Talente, Dorfübersicht Wünsche & Sorgen",
   "models": [
     {
       "file": "m_badehaus.json",
