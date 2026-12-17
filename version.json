@@ -1,7 +1,7 @@
 {
-  "build": 20261217110,
+  "build": 20261217111,
   "file": "everstead.html",
-  "notes": "Leuchtturm doppelt so hoch wie Kirche; nur wichtige Meldungen; Geldgeschenke; größere Gebäude, kleinere Marktstände und Bäume; Drehen auf der Stelle; Gebäude an der Straße",
+  "notes": "Reitstall exakt wie Tripo-Modell; Badebereich fügt sich ans Ufer ein",
   "models": [
     {
       "file": "m_badehaus.json",

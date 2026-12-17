@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="110">
-<meta name="everstead-build" content="20261217110">
+<meta name="everstead-update" content="111">
+<meta name="everstead-build" content="20261217111">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6941,6 +6941,16 @@ var TREESC=.78;
 var NOSHIFT={markt:1,hafen:1,leuchtturm:1,stadttor:1,brunnen:1,strand:1,park:1,platz:1};
 function roadSideW(b){const z=szOf(b.t),r=b.rot||0,D=[[0,z],[z,0],[0,-1],[-1,0]][r],dx=D[0],dy=D[1];let best=0;for(let k=0;k<z;k++){const xx=b.x+(dy?k:dx),yy=b.y+(dx?k:dy);if(xx>=0&&yy>=0&&xx<W&&yy<H){const v=S.road[yy*W+xx];if(v>best)best=v}}return best}
 {const _hp=hgPlace;hgPlace=function(b,K){const P=_hp(b,K);try{if(NOSHIFT[b.t]||NOSHIFT[K]||WATERBACK[b.t]||FARMHOUSE[b.t]||!HGM[K])return P;const rd=roadSideW(b);if(!rd)return P;const Hm=HGM[K],ex=Hm.mx[0]-Hm.mn[0],ez=Hm.mx[2]-Hm.mn[2],a=(b.rot||0)*Math.PI/2+HG_OFF,dep=P.z*.98*P.sc*(Math.abs(Math.cos(a))*ez+Math.abs(Math.sin(a))*ex)/Math.max(ex,ez),wd=rd===1?.26:rd===2?.38:.52,sh=Math.max(0,(P.z-dep)/2+(1-wd)/2-.07),D=[[0,1],[1,0],[0,-1],[-1,0]][b.rot||0];return Object.assign({},P,{cx:P.cx+D[0]*sh,cz:P.cz+D[1]*sh})}catch(e){return P}}}
+
+// ===== U112: Reitstall genau wie das Tripo-Modell; Badebereich fügt sich ins Ufer ein =====
+// Reitstall: Originalproportionen, keine zusätzliche Rechteck-Koppel (das Modell hat seinen eigenen Koppelzaun), nicht verschieben
+MDEF.reitstall.vs=1;MDEF.reitstall2.vs=1;MDEF.reitstall.sc=MDEF.reitstall2.sc=.98;NOSHIFT.reitstall=1;NOSHIFT.reitstall2=1;
+koppelFence=function(){};
+// Badebereich: größer, Becken zeigt zum Wasser, Sockel versinkt im Sand/Wasser
+MDEF.strand.sc=1.32;NOSHIFT.badebereich=1;
+function strandRot(b){const r=waterRot(b.t,b.x,b.y);return r<0?(b.rot||0):(r+STRAND_OFF)%4}
+var STRAND_OFF=3;
+{const _hm=hgMat;hgMat=function(b){if(b&&b.t==='badebereich'&&!b._sr){b._sr=1;const r=strandRot(b);if(r!==b.rot){b.rot=r;bDirty=true}}const M=_hm(b);if(b&&b.t==='badebereich'&&M){const K=glbKey(b),H=HGM[K];if(H){const sy=M[5];M[13]-=(H.mx[1]-H.mn[1])*sy*.09}const wr=waterRot(b.t,b.x,b.y);if(wr>=0){const D=[[0,1],[1,0],[0,-1],[-1,0]][wr];M[12]+=D[0]*.4;M[14]+=D[1]*.4}}return M}}
 
 })();
 </script>
