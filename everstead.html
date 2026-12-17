@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="91">
-<meta name="everstead-build" content="2026120391">
+<meta name="everstead-update" content="92">
+<meta name="everstead-build" content="2026121792">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6326,6 +6326,84 @@ var IVX={amboss(f){const L=ivLT(f),T=L.T;cyl(T(0,0,0),.24,.22,.45,10,ivC('#6b4a2
   prism(T(0,1.9,-h*.1),w*.9,.7,h*.6,ivC('#5a5650'));box(T(0,2.5,-h*.15),.55,1.2,.5,ivC('#6e695f'));ell3(T(w*.5,.9,h*.2,0,0,.3),.22,.12,.16,4,7,ivC('#6b4226'));box(T(w*.5+.2,.95,h*.2,0,0,.3),.25,.03,.05,ivC('#8a5a32'));
   const g=G;G=BT_DT;const[cx,cz]=[f.x+fsize(f)[0]/2,f.y+fsize(f)[1]/2];gq(cx-1.6,cz-1.6,cx+1.6,cz+1.6,.013,col('#ff8a3a',.08));G=g}};
 {const _f3b=furn3;furn3=function(f){if(IVX[f.t]){IVMAT=1;try{IVX[f.t](f)}finally{IVMAT=0}f._iv=true;return}return _f3b(f)}}
+
+// ===== U92: Feste mit Minispielen & Wettbewerben, Markttage mit freundlichem Feilschen =====
+Object.assign(MOODLET,{festsieg:{i:'🏆',n:'Wettbewerb gewonnen',v:12,h:48,e:'inspiriert'},mitgefeiert:{i:'🎊',n:'Schönes Fest',v:7,h:24,e:'glueck'},schnaeppchen:{i:'🛒',n:'Gutes Geschäft',v:4,h:12,e:'glueck'}});
+var FGAME={Maifest:{g:'rhythmus',n:'Bändertanz',d:'Tippe, wenn der Kreis den Ring berührt – das ganze Dorf tanzt im Takt!',i:'🎀'},'Sommerfest am Strand':{g:'fangen',n:'Muschelsammeln',d:'Fang die Muscheln und Seesterne mit dem Korb – Seetang zählt nicht.',i:'🐚',it:['🐚','🦪','⭐'],bad:'🌿'},
+ Erntedankfest:{g:'fangen',n:'Apfelfangen',d:'Schüttel den Baum! Fang die Äpfel und Birnen – Laub zählt nicht.',i:'🍎',it:['🍎','🍐','🍏'],bad:'🍂'},Lichterfest:{g:'memory',n:'Laternen-Memory',d:'Finde die Paare der Laternen, bevor die Kerzen herunterbrennen.',i:'🏮'}};
+var FCOMP={Maifest:['Schönster Blumenkranz','🌸'],'Sommerfest am Strand':['Größte Sandburg','🏰'],Erntedankfest:['Größter Kürbis','🎃'],Lichterfest:['Schönste Laterne','🏮']};
+function festNow(){const f=S.fest;return f&&f.d===day()&&hod()>=14&&hod()<23?f:null}
+function marketNow(){const m=S.mkt;return m&&m.d===day()&&hod()>=7&&hod()<19?m:null}
+function fbBadge(){let el=$('fbtn');if(!el){el=document.createElement('button');el.id='fbtn';el.onclick=e=>{e.stopPropagation();festMenu()};document.body.appendChild(el)}const f=festNow(),m=marketNow();el.hidden=!(f||m);el.innerHTML=f?`${f.i}<b>Fest</b>`:m?`🛒<b>Markt</b>`:'';el.classList.toggle('pulse',!!((f&&!f.played)||(m&&!m.seen)))}
+function festMenu(){const f=festNow(),m=marketNow(),o=[];
+ if(f){const G=FGAME[f.n]||FGAME.Maifest,C=FCOMP[f.n]||['Wettbewerb','🏆'];
+  o.push({l:`${G.i} Festspiel: ${G.n}${f.played?` (Bestwert ${f.best||0})`:''}`,f(){playGame(G,sc=>festReward(f,G,sc))}});
+  o.push({l:f.comp?`${C[1]} ${C[0]}: Sieg für ${f.comp}`:`${C[1]} Wettbewerb „${C[0]}“ – Teilnehmer wählen`,dis:!!f.comp,f(){compPick(f,C)}});
+  o.push({l:`🎶 Spielleute bestellen (20 Taler)${f.music?' ✔':''}`,dis:!!f.music||S.res.taler<20,f(){S.res.taler-=20;flow('out','Spielleute',20);f.music=1;for(const s of S.p)if(!s.away)addM(s,'musik');toast('🎶 Die Spielleute spielen auf!');festMenu()}})}
+ if(m){m.seen=1;for(const[i,x]of m.offers.entries())o.push({l:`${x.who} ${x.n} bietet ${x.q} ${RES[x.k][0]} ${RES[x.k][1]} – verlangt ${x.ask} Taler${x.done?' ✔':''}`,dis:!!x.done,f(){haggle(m,i)}})}
+ fbBadge();sheet(f?`${f.i} ${f.n}`:'🛒 Markttag',o.length?o:[{l:'Heute ist nichts los.',dis:true,f(){}}])}
+function festReward(f,G,sc){const tier=sc>=G.top?3:sc>=G.top*.6?2:sc>=G.top*.3?1:0;f.played=1;f.best=Math.max(f.best||0,sc);const L=S.p.filter(s=>!s.away);
+ if(tier>=1)for(const s of L)addM(s,'mitgefeiert');if(tier>=2){repAdd(2);for(const s of L.slice().sort(()=>rnd()-.5).slice(0,3))gpAdd(s,2,'Festspiel')}if(tier>=3){repAdd(3);S.res.taler+=25;flow('in','Festspiel',25)}
+ const txt=[`Das war wohl nichts – aber alle haben gelacht.`,`Schön! Das Dorf feiert ausgelassen.`,`Großartig! Alle sprechen noch Tage davon (+Ruf, Glückspunkte).`,`Meisterlich! Besucher spenden 25 Taler für die Festkasse.`][tier];log(`${G.i} ${G.n}: ${sc} Punkte – ${txt}`);toast(`${G.i} ${sc} Punkte – ${txt}`);fbBadge()}
+function compSkill(s,f){let mx=0;for(const k of Object.keys(SK))mx=Math.max(mx,skLvl(s,k)||0);return 1+mx*.3+(s.tr||[]).filter(t=>['kreativ','ehrgeizig','gruen'].includes(t)).length*.4}
+function compPick(f,C){const L=S.p.filter(s=>!s.away&&!isKid(s)).sort((a,b)=>compSkill(b,f)-compSkill(a,f)).slice(0,6);
+ sheet(`${C[1]} ${C[0]}: Wer soll für euer Viertel antreten?`,L.map(s=>({l:`${s.fn} ${s.ln||''} · Talent ${'★'.repeat(Math.min(5,Math.round(compSkill(s,f))))}`,f(){compRun(f,C,s)}})))}
+function compRun(f,C,s){const rivals=['der Müllerstochter aus dem Nachbardorf','dem alten Fischer','der Familie vom Hügel','dem Schulmeister'];const me=compSkill(s,f)*(0.6+rnd()*.9),them=1.6*(0.6+rnd()*.9);
+ if(me>=them){f.comp=s.fn;addM(s,'festsieg');gpAdd(s,4,'Wettbewerb gewonnen');repAdd(2);story(s,C[1],`gewann beim ${f.n} den Wettbewerb „${C[0]}“`);log(`${C[1]} ${nm(s)} gewinnt „${C[0]}“ beim ${f.n}! Der ganze Platz applaudiert.`,s.id);toast(`🏆 ${s.fn} gewinnt!`)}
+ else{f.comp=`${pick(rivals)} (${s.fn} wurde Zweite${s.g==='m'?'r':''})`;addM(s,'mitgefeiert');gpAdd(s,1,'Mitgemacht');log(`${C[1]} ${nm(s)} wird Zweite${s.g==='m'?'r':''} bei „${C[0]}“ – und gratuliert dem Sieger herzlich.`,s.id);toast(`🥈 ${s.fn} wird Zweite${s.g==='m'?'r':''} – Glückwunsch an alle!`)}}
+// Markttag: alle 7 Tage kommen fahrende Händler
+var MKTWHO=[['🧔','Ruprecht aus Hohenfels'],['👩‍🦰','Mechthild die Tuchhändlerin'],['👳','Yusuf vom Wüstenrand'],['👵','Muhme Gertrud'],['🧑‍🌾','Bauer Lambert'],['👲','Meister Li aus dem Pagodenland']];
+function mktDaily(){const d=day();if(d%7!==4){if(S.mkt&&S.mkt.d!==d)S.mkt=null;return}const L=TRADEABLE.filter(k=>k!=='taler'&&RES[k]);const o=[];const W=MKTWHO.slice().sort(()=>rnd()-.5);
+ for(let i=0;i<3;i++){const k=pick(L),q=Math.max(3,Math.min(10+Math.floor(rnd()*4)*5,Math.floor(160/Math.max(.5,price(k))))),fair=Math.max(1,Math.round(price(k)*q*.85));o.push({k,q,fair,ask:Math.round(fair*(1.25+rnd()*.3)),who:W[i][0],n:W[i][1],pat:3})}
+ S.mkt={d,offers:o};log('🛒 Markttag! Fahrende Händler haben ihre Stände aufgebaut – schau vorbei und feilsche freundlich.');fbBadge()}
+function haggle(m,i){const x=m.offers[i];if(x.done)return;x.cur=x.cur||Math.round(x.fair*.9);mgOpen(`${x.who} ${x.n}`,(box,close)=>{
+ const R=()=>{box.innerHTML=`<p class="mg-d">${x.q} ${RES[x.k][0]} ${RES[x.k][1]} · verlangt <b>${x.ask}</b> Taler · Geduld ${'💛'.repeat(x.pat)}${'🤍'.repeat(3-x.pat)}</p>
+  <div class="mg-face">${x.who}</div><p class="mg-say">${x.say||'„Schöne Ware, frisch vom Weg! Was bietet Ihr?“'}</p>
+  <input type="range" id="mgr" min="${Math.round(x.fair*.5)}" max="${x.ask}" value="${x.cur}"><p class="mg-d">Euer Angebot: <b id="mgv">${x.cur}</b> Taler</p>
+  <div class="mg-row"><button id="mgch" ${x.chat?'disabled':''}>☕ Freundlich plaudern</button><button id="mgof" class="pri">🤝 Anbieten</button><button id="mgask">💰 ${x.ask} zahlen</button><button id="mgno">Weiter</button></div>`;
+  const r=box.querySelector('#mgr');r.oninput=()=>{x.cur=+r.value;box.querySelector('#mgv').textContent=r.value};
+  box.querySelector('#mgch').onclick=()=>{x.chat=1;x.fair=Math.round(x.fair*.93);x.say=pick(['„Ach, Ihr kommt aus Everstead? Dort soll es die beste Linde weit und breit geben!“','„Gute Leute erkennt man am Lächeln. Für Euch mache ich einen besseren Preis.“','„Meine Enkelin würde Euer Dorf lieben. Na gut, ich bin nicht so streng heute.“']);R()};
+  box.querySelector('#mgof').onclick=()=>{const v=x.cur;if(S.res.taler<v){x.say='„Ihr habt ja gar nicht so viel dabei!“';return R()}
+   if(v>=x.fair*(.92+rnd()*.06)){deal(v);x.say=v<x.fair?'„Ihr seid ein harter, aber ehrlicher Händler. Abgemacht!“':'„Abgemacht! Möge es Euch nützen.“';close(`🤝 Gekauft für ${v} Taler (verlangt waren ${x.ask}).`)}
+   else{x.pat--;x.say=v<x.fair*.7?'„Das ist ja kaum der Preis für den Karren! Versucht es nochmal.“':'„Hm, knapp daneben. Ein wenig mehr, und wir sind uns einig.“';if(x.pat<=0){x.done=1;close(`${x.who} zieht freundlich weiter – vielleicht beim nächsten Markttag.`);return}R()}};
+  box.querySelector('#mgask').onclick=()=>{if(S.res.taler<x.ask){x.say='„Ihr habt ja gar nicht so viel dabei!“';return R()}deal(x.ask);close(`Gekauft für ${x.ask} Taler.`)};box.querySelector('#mgno').onclick=()=>close()};
+ const deal=v=>{S.res.taler-=v;flow('out','Markttag',v);S.res[x.k]=(S.res[x.k]||0)+x.q;flow('in',x.k,x.q);x.done=1;if(v<=x.fair){const s=pick(S.p.filter(p=>!p.away));if(s)addM(s,'schnaeppchen')}log(`🛒 Markttag: ${x.q} ${RES[x.k][1]} von ${x.n} für ${v} Taler.`)};R()})}
+// ---- Minispiel-Rahmen ----
+function mgOpen(title,build,onClose){let ov=$('mgov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mgov';ov.innerHTML=`<div class="mg-card"><div class="mg-h"><b>${title}</b><button class="mg-x">✕</button></div><div class="mg-b"></div></div>`;document.body.appendChild(ov);
+ const box=ov.querySelector('.mg-b');let done=false;const close=msg=>{if(done)return;done=true;ov.remove();if(msg)toast(msg);if(onClose)onClose();fbBadge()};ov.querySelector('.mg-x').onclick=()=>close();ov.addEventListener('click',e=>e.stopPropagation());build(box,close);return close}
+function playGame(G,cb){const fn={fangen:mgFangen,rhythmus:mgRhythmus,memory:mgMemory}[G.g];mgOpen(`${G.i} ${G.n}`,(box,close)=>{box.innerHTML=`<p class="mg-d">${G.d}</p><button class="pri mg-go">▶ Los geht's</button>`;const fin=sc=>{cb(sc);box.innerHTML=`<p class="mg-big">${sc} Punkte</p><div class="mg-row"><button class="mg-again">↻ Nochmal</button><button class="pri mg-ok">Fertig</button></div>`;box.querySelector('.mg-ok').onclick=()=>close();box.querySelector('.mg-again').onclick=()=>fn(G,box,fin)};box.querySelector('.mg-go').onclick=()=>fn(G,box,fin)})}
+function mgCanvas(box,h){box.innerHTML=`<div class="mg-hud"><span id="mgs">0</span><span id="mgt"></span></div><canvas class="mg-cv"></canvas>`;const cv=box.querySelector('canvas'),W=Math.min(box.clientWidth||520,520),dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=h*dpr;cv.style.width=W+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(dpr,dpr);return{cv,c,W,H:h,hud:(s,t)=>{box.querySelector('#mgs').textContent=s;box.querySelector('#mgt').textContent=t}}}
+function mgFangen(G,box,end){G.top=G.top||30;const{cv,c,W,H,hud}=mgCanvas(box,380);let bx=W/2,sc=0,t0=performance.now(),last=t0,items=[],spawn=0,keys={};
+ const mv=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;bx=Math.max(30,Math.min(W-30,p.clientX-r.left))};cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);cv.addEventListener('touchmove',e=>{mv(e);e.preventDefault()},{passive:false});
+ const kd=e=>{keys[e.key]=1},ku=e=>{keys[e.key]=0};addEventListener('keydown',kd);addEventListener('keyup',ku);
+ const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,G.bad==='🌿'?'#9fd4f0':'#f6d9a0');sky.addColorStop(1,G.bad==='🌿'?'#f1e3b8':'#9cc27a');
+ const step=now=>{if(!cv.isConnected){removeEventListener('keydown',kd);removeEventListener('keyup',ku);return}const dt=Math.min(.05,(now-last)/1000);last=now;const el=(now-t0)/1000,left=Math.max(0,25-el);
+  if(keys.ArrowLeft)bx-=420*dt;if(keys.ArrowRight)bx+=420*dt;bx=Math.max(30,Math.min(W-30,bx));spawn-=dt;if(spawn<=0){spawn=.45-el*.008;const bad=rnd()<.22;items.push({x:20+rnd()*(W-40),y:-20,v:120+el*9+rnd()*60,e:bad?G.bad:pick(G.it),bad,r:rnd()*6})}
+  c.fillStyle=sky;c.fillRect(0,0,W,H);c.font='28px serif';c.textAlign='center';
+  for(const it of items){it.y+=it.v*dt;it.r+=dt*2;c.save();c.translate(it.x,it.y);c.rotate(Math.sin(it.r)*.3);c.fillText(it.e,0,10);c.restore();if(it.y>H-46&&it.y<H-14&&Math.abs(it.x-bx)<34){it.got=1;if(!it.bad){sc++;}}}
+  items=items.filter(i=>!i.got&&i.y<H+30);c.font='44px serif';c.fillText('🧺',bx,H-14);hud(`⭐ ${sc}`,`⏱ ${Math.ceil(left)} s`);if(left<=0){removeEventListener('keydown',kd);removeEventListener('keyup',ku);return end(sc)}requestAnimationFrame(step)};requestAnimationFrame(step)}
+function mgRhythmus(G,box,end){G.top=G.top||40;const{cv,c,W,H,hud}=mgCanvas(box,340);const N=18,beat=.95,t0=performance.now()+800;let sc=0,hit=new Array(N).fill(0),msg='',mt=0;
+ const tap=()=>{const t=(performance.now()-t0)/1000;const i=Math.round(t/beat);if(i<0||i>=N||hit[i])return;const d=Math.abs(t-i*beat);if(d<.09){hit[i]=3;sc+=3;msg='Perfekt! 💃'}else if(d<.2){hit[i]=2;sc+=2;msg='Gut! 🎶'}else if(d<.3){hit[i]=1;sc+=1;msg='Knapp'}mt=performance.now()};
+ cv.addEventListener('pointerdown',tap);const kd=e=>{if(e.key===' '){tap();e.preventDefault()}};addEventListener('keydown',kd);
+ const step=now=>{if(!cv.isConnected){removeEventListener('keydown',kd);return}const t=(now-t0)/1000;c.fillStyle='#fff3dc';c.fillRect(0,0,W,H);const cx=W/2,cy=H/2-10;
+  // Maibaum mit Bändern
+  c.strokeStyle='#8a5a32';c.lineWidth=8;c.beginPath();c.moveTo(cx,cy-120);c.lineTo(cx,cy+130);c.stroke();const cols=['#c0453a','#e0b040','#2f5f9a','#3d8a6a','#8a5cc2','#e07ab0'];for(let k=0;k<6;k++){const a=k/6*Math.PI*2+t*1.2;c.strokeStyle=cols[k];c.lineWidth=3;c.beginPath();c.moveTo(cx,cy-110);c.quadraticCurveTo(cx+Math.cos(a)*60,cy-20,cx+Math.cos(a)*130,cy+110+Math.sin(a)*12);c.stroke()}
+  c.strokeStyle='#c9a24a';c.lineWidth=5;c.beginPath();c.arc(cx,cy,46,0,7);c.stroke();const i=Math.round(t/beat);if(t>-.6&&i<N){const ph=(t-i*beat),rr=46+Math.max(0,-ph)*170;if(ph<.3){c.strokeStyle=hit[i]?'#3d8a6a':'#c0453a';c.lineWidth=4;c.beginPath();c.arc(cx,cy,Math.max(46,46+(i*beat-t)*170),0,7);c.stroke()}}
+  const nx=(t+beat)/beat|0;if(nx<N){const dd=nx*beat-t;c.globalAlpha=.35;c.strokeStyle='#c0453a';c.beginPath();c.arc(cx,cy,46+dd*170,0,7);c.stroke();c.globalAlpha=1}
+  if(now-mt<500){c.fillStyle='#5a3d24';c.font='bold 22px system-ui';c.textAlign='center';c.fillText(msg,cx,40)}hud(`⭐ ${sc}`,`🎵 ${Math.max(0,Math.min(N,N-i))} Takte`);if(t>N*beat+.5){removeEventListener('keydown',kd);return end(sc)}requestAnimationFrame(step)};requestAnimationFrame(step)}
+function mgMemory(G,box,end){G.top=G.top||40;const E=['🏮','🕯️','⭐','🌙','🔔','🎐','🪔','✨'];const P=E.slice(0,8).flatMap(e=>[e,e]).sort(()=>rnd()-.5);box.innerHTML=`<div class="mg-hud"><span id="mgs">0</span><span id="mgt"></span></div><div class="mg-grid">${P.map((e,i)=>`<button data-i="${i}"><span>${e}</span></button>`).join('')}</div>`;
+ let open=[],pairs=0,lock=false,t0=performance.now(),fin=false;const hud=()=>{const left=Math.max(0,60-(performance.now()-t0)/1000);box.querySelector('#mgs').textContent=`🏮 ${pairs}/8`;box.querySelector('#mgt').textContent=`🕯️ ${Math.ceil(left)} s`;return left};
+ const finish=()=>{if(fin)return;fin=true;const left=hud();end(pairs*4+(pairs===8?Math.round(left/3):0))};
+ box.querySelectorAll('.mg-grid button').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);if(open.length===2){lock=true;const[a,c2]=open;if(P[a.dataset.i]===P[c2.dataset.i]){a.classList.add('ok');c2.classList.add('ok');pairs++;open=[];lock=false;if(pairs===8)finish()}else setTimeout(()=>{a.classList.remove('up');c2.classList.remove('up');open=[];lock=false},650)}hud()});
+ const tick=()=>{if(!box.isConnected||fin)return;if(hud()<=0)return finish();setTimeout(tick,250)};tick()}
+{const st=document.createElement('style');st.textContent=`#fbtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 218px);z-index:40;border:0;border-radius:22px;padding:8px 12px;font-size:20px;background:#fff8e6;box-shadow:0 3px 12px rgba(0,0,0,.25)}#fbtn b{font-size:13px;margin-left:4px}#fbtn.pulse{animation:evp 1.4s infinite}
+#mgov{position:fixed;inset:0;z-index:200;background:rgba(20,14,6,.55);display:flex;align-items:center;justify-content:center;padding:12px}.mg-card{background:#fffaf0;border-radius:18px;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:hidden}.mg-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#7a4a1e;color:#fff;font-size:17px}.mg-x{border:0;background:none;color:#fff;font-size:20px}
+.mg-b{padding:14px 16px 18px;text-align:center}.mg-d{margin:6px 0 12px}.mg-big{font-size:34px;font-weight:700;margin:16px 0}.mg-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.mg-row button,.mg-go{padding:10px 14px;border-radius:12px;border:1px solid rgba(0,0,0,.15);background:#fff3dc;font-size:15px}.mg-b .pri{background:#2f8a4a;color:#fff;border-color:#2f8a4a}
+.mg-cv{border-radius:12px;touch-action:none;display:block;margin:0 auto}.mg-hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;font-size:16px}.mg-face{font-size:64px;line-height:1}.mg-say{font-style:italic;min-height:2.6em}.mg-b input[type=range]{width:90%}
+.mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mg-grid button{aspect-ratio:1;border-radius:12px;border:0;background:linear-gradient(#8a2a2a,#5a1a1a);font-size:34px;box-shadow:0 2px 6px rgba(0,0,0,.25)}.mg-grid button span{visibility:hidden}.mg-grid button.up{background:#fff3dc}.mg-grid button.up span{visibility:visible}.mg-grid button.ok{background:#e8f4dc}`;document.head.appendChild(st)}
+{const _fd=festDaily;festDaily=function(){_fd();try{mktDaily()}catch(e){console.warn(e)}fbBadge()}}
+{const _h=hourly;hourly=function(){_h();try{fbBadge()}catch(e){}}}
+setTimeout(()=>{try{fbBadge()}catch(e){}},1600);
 
 })();
 </script>
