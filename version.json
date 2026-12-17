@@ -1,7 +1,7 @@
 {
-  "build": 20261217111,
+  "build": 20261217112,
   "file": "everstead.html",
-  "notes": "Reitstall exakt wie Tripo-Modell; Badebereich fügt sich ans Ufer ein",
+  "notes": "Stadttor und Leuchtturm wieder im Bau-Menü",
   "models": [
     {
       "file": "m_badehaus.json",

@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="111">
-<meta name="everstead-build" content="20261217111">
+<meta name="everstead-update" content="112">
+<meta name="everstead-build" content="20261217112">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6951,6 +6951,9 @@ MDEF.strand.sc=1.32;NOSHIFT.badebereich=1;
 function strandRot(b){const r=waterRot(b.t,b.x,b.y);return r<0?(b.rot||0):(r+STRAND_OFF)%4}
 var STRAND_OFF=3;
 {const _hm=hgMat;hgMat=function(b){if(b&&b.t==='badebereich'&&!b._sr){b._sr=1;const r=strandRot(b);if(r!==b.rot){b.rot=r;bDirty=true}}const M=_hm(b);if(b&&b.t==='badebereich'&&M){const K=glbKey(b),H=HGM[K];if(H){const sy=M[5];M[13]-=(H.mx[1]-H.mn[1])*sy*.09}const wr=waterRot(b.t,b.x,b.y);if(wr>=0){const D=[[0,1],[1,0],[0,-1],[-1,0]][wr];M[12]+=D[0]*.4;M[14]+=D[1]*.4}}return M}}
+
+// ===== U113: Stadttor & Leuchtturm im Bau-Menü sichtbar (Kategorie „sonst“ wurde nicht angezeigt) =====
+for(const k of Object.keys(BT))if(BT[k].cat==='sonst')BT[k].cat='';
 
 })();
 </script>
