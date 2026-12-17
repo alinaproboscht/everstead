@@ -1,7 +1,7 @@
 {
-  "build": 20261217109,
+  "build": 20261217110,
   "file": "everstead.html",
-  "notes": "Leuchtturm an der Küste als Tripo-Modell in realistischer Größe; schmalere Straßen (Pflaster, Feldweg, Trampelpfad), Plätze bleiben vollflächig",
+  "notes": "Leuchtturm doppelt so hoch wie Kirche; nur wichtige Meldungen; Geldgeschenke; größere Gebäude, kleinere Marktstände und Bäume; Drehen auf der Stelle; Gebäude an der Straße",
   "models": [
     {
       "file": "m_badehaus.json",

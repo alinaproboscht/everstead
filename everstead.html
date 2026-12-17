@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="109">
-<meta name="everstead-build" content="20261217109">
+<meta name="everstead-update" content="110">
+<meta name="everstead-build" content="20261217110">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -3023,7 +3023,7 @@ function buildChunk(cx,cy){const k=cy*chN()+cx;let bt=CHB[k];if(!bt){bt=CHB[k]=n
   if(t===0&&!occ[i]&&!S.road[i]){const nr=[[1,0],[-1,0],[0,1],[0,-1]].find(([a,b2])=>{const j=(y+b2)*W+x+a;return S.road[j]>=2&&S.map[j]!==3});
    if(nr&&(x*7+y*13)%5===0){const lx=x+.5+nr[0]*.42,lz=y+.5+nr[1]*.42;box(TR(lx,0,lz),.025,.34,.025,col('#2f2a26'));box(TR(lx,.34,lz),.06,.07,.06,col('#ffd27a'),1);prism(TR(lx,.41,lz),.08,.04,.08,col('#2f2a26'));LAMPS.push([lx,ty,lz,i])}}
   BY=0}
- if(SMOOTHT){for(const q of TRQ)q[5]=smH(q[1],q[2]);for(const q of TUF)q[2]=smH(q[0],q[1])}G.up();treeBatches(k,TRQ);G=bt;CHT[k]=TUF;if(CHG[k]){if(GL_OK)gl.deleteBuffer(CHG[k].buf);CHG[k]=null}}
+ if(SMOOTHT){for(const q of TRQ){q[5]=smH(q[1],q[2]);q[3]*=(typeof TREESC==='number'?TREESC:1)}for(const q of TUF)q[2]=smH(q[0],q[1])}G.up();treeBatches(k,TRQ);G=bt;CHT[k]=TUF;if(CHG[k]){if(GL_OK)gl.deleteBuffer(CHG[k].buf);CHG[k]=null}}
 // U58: Baeume je Chunk in voller und leichter Fassung (Ferne + Schatten)
 const CHTF=[],CHTL=[];
 function tree3L(x,z,s,kind){if(kind)cone(TR(x,.06*s,z),.21*s,.5*s,5,col('#33633a'));else cyl(TR(x,.11*s,z),.18*s,.13*s,.22*s,5,col('#447f3d'))}
@@ -6907,6 +6907,40 @@ ANIDEF.leuchtturm={len:.6,off:0};var LHSPOT={};
 {const _mi4=mkItems;mkItems=function(){const o=_mi4();try{if(Object.keys(LHSPOT).length&&aniReady('leuchtturm')){o.leuchtturm=(o.leuchtturm||[]).filter(it=>!it._lh);for(const[x,z,y]of Object.values(LHSPOT)){const it=aniMat2('leuchtturm',x,z,.6,0,0,ANIDEF.leuchtturm.len,y-.01);it._lh=1;o.leuchtturm.push(it)}}}catch(e){console.warn(e)}return o}}
 // gebauter Leuchtturm: gleiche, realistische Höhe (etwa dreimal so hoch wie ein Wohnhaus)
 MDEF.leuchtturm.sc=.6;
+
+// ===== U110: Leuchtturm doppelt so hoch wie die Kirche; nur noch wichtige Meldungen; Geldgeschenke zu Geburt und runden Geburtstagen =====
+(function(){const K=HGD.kirche||null;})();
+// Kirche: 2×2-Grundstück, Höhe ≈ 0.92*2*.98/0.977*0.673*1.3 ≈ 1.6 → Leuchtturm ≈ 3.2 hoch
+ANIDEF.leuchtturm.len=1.12;MDEF.leuchtturm.sc=1.14;
+// --- Meldungen filtern ---
+function feedAllow(t){t=t||'';if(/^⚠|Speichern fehlgeschlagen/.test(t))return true;
+ if(/👶|geboren|zur Welt gekommen|Willkommen, /.test(t)&&!/Fohlen/.test(t))return true;
+ const bd=t.match(/🎂.* wird (\d+)!/);if(bd)return +bd[1]%10===0&&+bd[1]>0;
+ if(/🎖️|befördert/.test(t))return true;if(/^🎁/.test(t))return true;
+ return /💰|Taler|Markttag|🛒|Handel|Händler|Ernte|verkauft|gekauft|Produktion|vergrößert|⬆️|🏗️|Baustelle|fertig|Lager|Spende|Schiff|⛵|📦|Waren|Kontor|Steuer/.test(t)}
+{const _hf=hooks.feed;hooks.feed=(txt,sid)=>{if(feedAllow(txt))_hf(txt,sid)}}
+// --- Geldgeschenk der Stadtkasse ---
+function cityGift(n,to,why){if(!to||!to.length)return;const res=200;if((S.res.taler||0)-n<res)return;S.res.taler-=n;flow('out','Geschenke',n);const each=Math.max(1,Math.round(n/to.length));for(const p of to)p.money=(p.money||0)+each;
+ log(`🎁 Die Stadtkasse schenkt ${to.map(p=>p.fn).join(' und ')} ${n} Taler ${why}.`,to[0].id)}
+{const _log=log;log=function(txt,sid){_log(txt,sid);try{const t=txt||'';if(/^👶 Willkommen, /.test(t)&&sid){const k=pById.get(sid);const par=k?(k.parents||[]).map(id=>pById.get(id)).filter(p=>p&&!p.dead):[];cityGift(25,par.length?par:[k],'zur Geburt')}
+  const bd=t.match(/^🎂 .* wird (\d+)!/);if(bd&&sid&&+bd[1]%10===0){const p=pById.get(sid);if(p)cityGift(10+Math.round(+bd[1]/2),[p],`zum ${bd[1]}. Geburtstag`)}}catch(e){}}}
+// runde Geburtstage immer melden (auch bei nicht markierten Personen geschieht das schon), Beförderungen erkennen
+function promoTick(){for(const s of S.p){if(s.dead||s.away||!s.job)continue;const b=bById.get(s.job);if(!b||b.built<1){s._jt=null;continue}const t=jobTitle(s);if(s._jt&&s._jj===s.job&&s._jt!==t&&(s.skill||0)>(s._js||0)&&!/helfer/i.test(t)){log(`🎖️ ${nm(s)} wurde befördert: jetzt ${t} in ${bName(b)}.`,s.id);addM(s,'stolz')}s._jt=t;s._jj=s.job;s._js=s.skill||0}}
+{const _h=hourly;hourly=function(){_h();if(hod()%3===0)try{promoTick()}catch(e){}}}
+
+// ===== U111: Gebäude größer als Marktstände, Bäume im richtigen Verhältnis =====
+for(const k of Object.keys(MDEF)){const m=MDEF[k];if(m.np&&!['strand'].includes(k))continue;if(['haus','villa','chalet','gut'].includes(k))m.sc=.92;else if(['leuchtturm','stadttor'].includes(k))continue;else m.sc=Math.max(m.sc||.94,.98)}
+// Marktstände & Picknicktische kleiner
+{const _mm=mkMat;mkMat=function(k,x,z,a,len){if(/^stand\d|^picknick/.test(k))len*=.66;return _mm(k,x,z,a,len)}}
+// Bäume kleiner (Wald, Einzelbäume, Pinien)
+var TREESC=.78;
+// ===== Drehen im Versetzen-Modus wirkt sofort auf der Stelle =====
+{const el=$('mhrot'),_o=el.onclick;el.onclick=e=>{const m=ui.mode;_o&&_o(e);if(m&&m.k==='move'){const b=bById.get(m.bid);if(b&&m.gx==null){b.rot=m.rot;b._wr=1;b._fx=null;MKI=null;bDirty=true;try{save()}catch(_){}toast('Gedreht – tippe auf „Fertig“ oder wähle einen neuen Platz.')}}}}
+{const _mc=moveConfirm;moveConfirm=function(){const m=ui.mode,b=m&&bById.get(m.bid);if(b&&m.gx==null){b.rot=m.rot||0;b._fx=null;MKI=null;bDirty=true;ui.mode=null;refresh(true);return}const r=_mc.apply(this,arguments);if(b){b.rot=m.rot||0;b._wr=1;b._fx=null;MKI=null;bDirty=true}return r}}
+// ===== Gebäude rücken direkt an die Straße =====
+var NOSHIFT={markt:1,hafen:1,leuchtturm:1,stadttor:1,brunnen:1,strand:1,park:1,platz:1};
+function roadSideW(b){const z=szOf(b.t),r=b.rot||0,D=[[0,z],[z,0],[0,-1],[-1,0]][r],dx=D[0],dy=D[1];let best=0;for(let k=0;k<z;k++){const xx=b.x+(dy?k:dx),yy=b.y+(dx?k:dy);if(xx>=0&&yy>=0&&xx<W&&yy<H){const v=S.road[yy*W+xx];if(v>best)best=v}}return best}
+{const _hp=hgPlace;hgPlace=function(b,K){const P=_hp(b,K);try{if(NOSHIFT[b.t]||NOSHIFT[K]||WATERBACK[b.t]||FARMHOUSE[b.t]||!HGM[K])return P;const rd=roadSideW(b);if(!rd)return P;const Hm=HGM[K],ex=Hm.mx[0]-Hm.mn[0],ez=Hm.mx[2]-Hm.mn[2],a=(b.rot||0)*Math.PI/2+HG_OFF,dep=P.z*.98*P.sc*(Math.abs(Math.cos(a))*ez+Math.abs(Math.sin(a))*ex)/Math.max(ex,ez),wd=rd===1?.26:rd===2?.38:.52,sh=Math.max(0,(P.z-dep)/2+(1-wd)/2-.07),D=[[0,1],[1,0],[0,-1],[-1,0]][b.rot||0];return Object.assign({},P,{cx:P.cx+D[0]*sh,cz:P.cz+D[1]*sh})}catch(e){return P}}}
 
 })();
 </script>
