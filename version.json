@@ -1,7 +1,7 @@
 {
-  "build": 2026111486,
+  "build": 2026120187,
   "file": "everstead.html",
-  "notes": "Update 86: Zweite Frauenfigur (blaues Mieder, roter Rock); Gesichter und Hemden werden nicht mehr mit Haar- oder Hautfarbe überfärbt",
+  "notes": "Update 87: Sims-artiges Figurenlicht, Zubehör (Hüte, Hauben, Kopftücher, Blumenkränze, Schultertücher), lebendiger Stand mit Kopfbewegung, Nahansicht beim Antippen",
   "models": [
     {
       "file": "m_badehaus.json",
@@ -150,13 +150,13 @@
     },
     {
       "file": "m_pfrau.json",
-      "size": 2089284,
-      "sha": "db2deffeefa9"
+      "size": 2379766,
+      "sha": "8918340a7dbc"
     },
     {
       "file": "m_pfrau2.json",
-      "size": 1418546,
-      "sha": "99dbc85b2e5f"
+      "size": 1704068,
+      "sha": "21dc8ed23fee"
     },
     {
       "file": "m_picknick.json",
@@ -165,18 +165,18 @@
     },
     {
       "file": "m_pjunge.json",
-      "size": 2047659,
-      "sha": "f94a81cebfe2"
+      "size": 2327636,
+      "sha": "511959f43351"
     },
     {
       "file": "m_pmaedchen.json",
-      "size": 1302761,
-      "sha": "8f6eda1a1cf8"
+      "size": 1568194,
+      "sha": "d4cede237af9"
     },
     {
       "file": "m_pmann.json",
-      "size": 1946979,
-      "sha": "ab522d2b85da"
+      "size": 2221890,
+      "sha": "4b1105cf60c0"
     },
     {
       "file": "m_rathaus.json",
