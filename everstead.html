@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="114">
-<meta name="everstead-build" content="20261217114">
+<meta name="everstead-update" content="115">
+<meta name="everstead-build" content="20261217115">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -6985,6 +6985,33 @@ function rPhase(s,h,R){if(inWin(h,R.sl,R.wake))return'sleep';if(R.ws!=null&&inWi
 // Anzeige im Haushalt-Menü
 function shiftLbl(p){try{const R=routineOf(p);if(R.ws==null)return isKid(p)?' · Schlafenszeit '+R.sl+' Uhr':'';const f=x=>String(Math.floor(x)).padStart(2,'0');return ` · ${R.lb} ${f(R.ws)}–${f(R.we)} Uhr`}catch(e){return''}}
 function phaseTxt(p){return{sleep:'😴 Nachtruhe',work:'💼 Arbeitszeit',morgen:'🍞 Morgenroutine',abend:'🍲 Feierabend & Abendessen',frei:'🎈 Freizeit'}[p._rph]||''}
+
+{const _uc=updCit;updCit=function(s,dt){if(s.act==='do'&&s.task&&s.task.k==='sleep'&&s.n.e>=70){try{const R=routineOf(s);if(R.ws!=null&&canWorkR(s)&&inWin(hod(),R.ws-1,R.we)){s.left=0;s.task=null;s.act='idle';s.th='⏰ Der Wecker klingelt.'}}catch(e){}}return _uc(s,dt)}}
+
+// ===== U115: „Alle zur Arbeit“-Knopf & strengere Tagesroutine (Essen, Schlafen, Arbeit) =====
+function rUrgent(s){const n=s.n;return n.h<22||(n.d!=null&&n.d<22)||n.e<12||s.sick||(s.hp!=null&&s.hp<30)}
+function rBusyKeep(s){const t=s.task;return !t||t.player||s.away||s.dead||t.k==='birth'||t.k==='fest'||t.k==='heal'||t.k==='doctor'||t.k==='goto'}
+function rInterrupt(s,th){s.task=null;s.act='idle';s.left=0;s.path=null;if(th)s.th=th}
+function routineTick(force){const h=hod();let sent=0,later=0;for(const s of S.p){if(s.dead||s.away||(s.ctrl&&s.freeWill===false))continue;if(s.task&&s.task.player||s._skipR)continue;
+  let R;try{R=routineOf(s)}catch(e){continue}const ph=rPhase(s,h,R),k=s.task&&s.task.k,key=day()+':'+ph+':'+Math.floor(h);s._rph=ph;
+  if(ph==='work'&&canWorkR(s)&&R.ws!=null){if(k!=='work'&&k!=='fetch'&&!rUrgent(s)&&(force||s._rk!==key)&&!(k&&rBusyKeep(s)&&k!=='sleep')){
+     if(k==='sleep'&&s.n.e<45&&!force)continue;rInterrupt(s,'⏰ Arbeitszeit – auf zur Arbeit!');s.cmds=s.cmds||[];s.cmds.unshift({k:'work',bid:s.job,auto:true,exp:hAbs()+2});s._rk=key;sent++}continue}
+  if(force&&R.ws!=null&&canWorkR(s))later++;
+  if(ph==='sleep'){if(k!=='sleep'&&!rUrgent(s)&&!(k&&rBusyKeep(s))&&s._rk!==key&&(!k||R_FREE[k]||k==='work'||k==='fetch'||k==='walk'||k==='buy')){rInterrupt(s,'🌙 Schlafenszeit – ab nach Hause.');s._rk=key}continue}
+  if(k==='sleep'&&s.n.e>=92&&(ph==='morgen'||ph==='frei'||ph==='abend')){rInterrupt(s,'☀️ Ausgeschlafen!');continue}
+  if((ph==='morgen'||ph==='abend')&&s.n.h<80&&k!=='eat'&&k!=='buy'&&k!=='cook'&&(!k||R_FREE[k])&&s._rk!==key){rInterrupt(s,ph==='morgen'?'🍞 Zeit fürs Frühstück.':'🍲 Zeit fürs Abendessen.');s._rk=key;continue}
+  if((k==='work'||k==='fetch')&&ph!=='work'&&R.ws!=null&&SHIFTS[(bById.get(s.job)||{}).t]){rInterrupt(s,'Schichtende – Feierabend!')}}
+ return[sent,later]}
+// alle halbe Spielstunde prüfen
+{let _last=-1;const _fd=typeof festDaily==='function'?null:null;const _h=hourly;hourly=function(){_h();try{routineTick(false)}catch(e){console.warn(e)}}}
+// Knopf
+function workAllBtn(){if($('workall'))return;const st=document.createElement('style');st.textContent=`#workall{position:fixed;left:calc(env(safe-area-inset-left,0px) + 17px);bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:45;width:56px;height:56px;border-radius:50%;border:2px solid #e9c46a;background:radial-gradient(circle at 40% 35%,#2c3e66,#141d33);box-shadow:0 4px 14px rgba(0,0,0,.35);color:#f3d48a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 10px/1.1 inherit;gap:1px;cursor:pointer}#workall b{font-size:20px;line-height:1}#workall:active{transform:scale(.94)}`;document.head.appendChild(st);
+ const b=document.createElement('button');b.id='workall';b.title='Alle Bewohner zu ihrer Arbeitszeit zur Arbeit schicken';b.innerHTML='<b>💼</b>Arbeit';b.onclick=e=>{e.stopPropagation();const[n,l]=routineTick(true);toast(n?`💼 ${n} Bewohner gehen jetzt zur Arbeit${l?` – ${l} weitere zu ihrem Schichtbeginn`:''}.`:l?`Gerade ist für niemanden Arbeitszeit – ${l} Bewohner gehen pünktlich zu Schichtbeginn.`:'Niemand hat gerade Arbeit.')};document.body.appendChild(b)}
+try{workAllBtn()}catch(e){}
+// Arbeitsplatz nicht erreichbar → nicht endlos versuchen, Hinweis geben
+{const _st=start;start=function(s,t){const r=_st(s,t);try{if(t&&t.k==='sleep'&&/nicht hin/.test(s.th||'')){s.task={k:'sleep',x:Math.floor(s.x),y:Math.floor(s.y)};s.act='do';s.left=6;s.path=null;s.th='Schläft unter freiem Himmel – kein Weg nach Hause.';if(!S._nhT||hAbs()-S._nhT>24){S._nhT=hAbs();toast(`🚧 ${s.fn} findet keinen Weg nach Hause – bitte einen Weg bauen.`)}return r}if(t&&(t.k==='work'||t.k==='fetch')&&/nicht hin/.test(s.th||'')){s._wnr=hAbs();const b=bById.get(s.job);if(b&&(!b._nrT||hAbs()-b._nrT>24)){b._nrT=hAbs();toast(`🚧 ${s.fn} kommt nicht zur Arbeit in ${bName(b)} – es fehlt ein Weg dorthin.`)}}}catch(e){}return r}}
+{const _op=options;options=function(s){let O=_op(s);if(s._wnr&&hAbs()-s._wnr<3)O=O.filter(o=>o[1].k!=='work'&&o[1].k!=='fetch');return O}}
+{const _rt=routineTick;routineTick=function(f){for(const s of S.p)if(s._wnr&&hAbs()-s._wnr<3)s._skipR=1;else s._skipR=0;return _rt(f)}}
 
 })();
 </script>

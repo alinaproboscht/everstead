@@ -1,7 +1,7 @@
 {
-  "build": 20261217114,
+  "build": 20261217115,
   "file": "everstead.html",
-  "notes": "Pferde stehen auf dem Sand der Reitbahn",
+  "notes": "Knopf Alle zur Arbeit; Bewohner halten Schlaf-, Essens- und Arbeitszeiten ein",
   "models": [
     {
       "file": "m_badehaus.json",
