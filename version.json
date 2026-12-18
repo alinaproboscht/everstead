@@ -1,7 +1,7 @@
 {
-  "build": 20261217115,
+  "build": 20261218116,
   "file": "everstead.html",
-  "notes": "Knopf Alle zur Arbeit; Bewohner halten Schlaf-, Essens- und Arbeitszeiten ein",
+  "notes": "Gebäudeansicht mit Illustrationen; Startmenü und obere Leiste im Everstead-Design",
   "models": [
     {
       "file": "m_badehaus.json",

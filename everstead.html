@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="everstead-update" content="115">
-<meta name="everstead-build" content="20261217115">
+<meta name="everstead-update" content="116">
+<meta name="everstead-build" content="20261218116">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Everstead</title>
@@ -7012,6 +7012,46 @@ try{workAllBtn()}catch(e){}
 {const _st=start;start=function(s,t){const r=_st(s,t);try{if(t&&t.k==='sleep'&&/nicht hin/.test(s.th||'')){s.task={k:'sleep',x:Math.floor(s.x),y:Math.floor(s.y)};s.act='do';s.left=6;s.path=null;s.th='Schläft unter freiem Himmel – kein Weg nach Hause.';if(!S._nhT||hAbs()-S._nhT>24){S._nhT=hAbs();toast(`🚧 ${s.fn} findet keinen Weg nach Hause – bitte einen Weg bauen.`)}return r}if(t&&(t.k==='work'||t.k==='fetch')&&/nicht hin/.test(s.th||'')){s._wnr=hAbs();const b=bById.get(s.job);if(b&&(!b._nrT||hAbs()-b._nrT>24)){b._nrT=hAbs();toast(`🚧 ${s.fn} kommt nicht zur Arbeit in ${bName(b)} – es fehlt ein Weg dorthin.`)}}}catch(e){}return r}}
 {const _op=options;options=function(s){let O=_op(s);if(s._wnr&&hAbs()-s._wnr<3)O=O.filter(o=>o[1].k!=='work'&&o[1].k!=='fetch');return O}}
 {const _rt=routineTick;routineTick=function(f){for(const s of S.p)if(s._wnr&&hAbs()-s._wnr<3)s._skipR=1;else s._skipR=0;return _rt(f)}}
+
+// ===== U116: Gebäudeansicht mit Illustrationen; Startmenü im Everstead-Design =====
+var PIMGK=['fischerei','schmiede','kirche','viehhof','imker','gemuese','olivenfarm','steinbruch','taverne','schneider','uhrmacher','schule','seidensticker','zuckerbaecker','weberei','fischlokal','bootssteg','heiler','fleischer','stadttor','reitstall','hafen','lieferdienst','kraemer','kontor','leuchtturm','musikhaus','weingut','olivenhain','weinberg','badebereich','badestrand','saline','badehaus','saege','werft','wagnerei'];
+var PIMGS={bootssteg:1,kontor:1,leuchtturm:1,saline:1,badehaus:1,saege:1,werft:1};var PIMG={};
+function pimgLoad(k,cb){let e=PIMG[k];if(e){if(e.ok)cb(e.im);else if(!e.fail)e.cbs.push(cb);else cb(null);return}e=PIMG[k]={cbs:[cb]};const im=new Image(),f='i_'+k+'.webp',urls=[f,MBASE+f+'?v='+MVER];let i=0;
+ im.onload=()=>{e.ok=1;e.im=im;e.cbs.forEach(c=>c(im));e.cbs=[]};im.onerror=()=>{i++;if(i<urls.length)im.src=urls[i];else{e.fail=1;e.cbs.forEach(c=>c(null));e.cbs=[]}};im.src=urls[0]}
+function drawPimg(cv,k,im){const W2=cv.width,H2=cv.height,g=cv.getContext('2d');g.save();g.clearRect(0,0,W2,H2);
+ if(PIMGS[k]){const s=Math.max(W2/im.width,H2/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,(W2-w)/2,(H2-h)/2,w,h)}
+ else{const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,'#cfe3f2');gr.addColorStop(.62,'#eef3e2');gr.addColorStop(1,'#a9c98a');g.fillStyle=gr;g.fillRect(0,0,W2,H2);
+  const s=Math.min(W2*.92/im.width,H2*.9/im.height),w=im.width*s,h=im.height*s,x=(W2-w)/2,y=(H2-h)/2;
+  g.fillStyle='rgba(40,60,30,.28)';g.beginPath();g.ellipse(W2/2,y+h*.96,w*.42,h*.06,0,0,7);g.fill();g.drawImage(im,x,y,w,h)}
+ g.restore()}
+{const _bp=bPreview;bPreview=function(cvp,b){if(b&&PIMGK.includes(b.t)&&b.built>=1){const k=b.t;pimgLoad(k,im=>{if(!cvp.isConnected)return;if(im){const r=cvp.getBoundingClientRect();if(r.width>10){const d=Math.min(2,window.devicePixelRatio||1);cvp.width=Math.round(r.width*d);cvp.height=Math.round(r.height*d)}drawPimg(cvp,k,im)}else _bp(cvp,b)});return}return _bp(cvp,b)}}
+// Startmenü im Everstead-Stil (Nachtblau & Gold wie die Menüknöpfe)
+{const st=document.createElement('style');st.textContent=`
+#bootm{background:radial-gradient(circle at 50% 30%,rgba(20,29,51,.55),rgba(6,9,18,.88))!important}
+#bootm .bm-card{background:linear-gradient(180deg,rgba(28,38,64,.97),rgba(16,22,40,.98))!important;border:2px solid #e9c46a;border-radius:26px!important;box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04)!important;color:#f3e6c4}
+#bootm .bm-hero{border-bottom:2px solid rgba(233,196,106,.7)}
+#bootm .bm-card h2{color:#f3d48a!important;text-align:center;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#bootm .bm-card button{background:radial-gradient(circle at 20% 20%,#2c3e66,#18223c)!important;border:1.5px solid rgba(233,196,106,.55)!important;color:#f3e6c4;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#bootm .bm-card button:active{transform:scale(.98)}
+#bootm .bm-card button span{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:#141d33;border:1.5px solid #e9c46a;font-size:22px!important;color:#f3d48a}
+#bootm .bm-card button b{color:#f3d48a!important}
+#bootm .bm-card button small{color:#cdbf9c!important}
+#bootm .bm-card .bm-go{background:linear-gradient(180deg,#f3d48a,#c99a3c)!important;border-color:#f8e2a2!important}
+#bootm .bm-card .bm-go b{color:#1d2238!important}#bootm .bm-card .bm-go small{color:#3a3020!important}
+#bootm .bm-card .bm-go span{background:#1d2238;color:#f3d48a}
+#bootm .bm-hint{color:#cdbf9c!important}
+#bootm textarea,#bootm input{background:#141d33;color:#f3e6c4;border:1.5px solid rgba(233,196,106,.55);border-radius:12px}`;document.head.appendChild(st)}
+// Obere Leiste im Everstead-Stil
+{const st=document.createElement('style');st.textContent=`
+#hud{background:linear-gradient(180deg,#1f2b4a,#141d33)!important;border-bottom:2px solid #e9c46a!important;box-shadow:0 3px 14px rgba(0,0,0,.35);color:#f3e6c4}
+#hud .clock,#hud .clock *{color:#f3d48a!important}#hud .clock span,#hud .clock small{color:#cdbf9c!important}
+#hud #res .chip{background:radial-gradient(circle at 30% 25%,#2c3e66,#18223c)!important;border:1.5px solid rgba(233,196,106,.6)!important;color:#f3e6c4!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#hud #res .chip b,#hud #res .chip span{color:inherit}
+#hud #res .chip.warn{background:radial-gradient(circle at 30% 25%,#6a2e2e,#3a1818)!important;border-color:#e98a6a!important}
+#hud #res .chip.more{background:linear-gradient(180deg,#f3d48a,#c99a3c)!important;color:#1d2238!important;border-color:#f8e2a2!important;font-weight:700}
+#hud .seg{background:#141d33!important;border:1.5px solid rgba(233,196,106,.6)!important;border-radius:14px;padding:2px;gap:2px}
+#hud .seg button{background:transparent!important;color:#f3e6c4!important;border:0!important;border-radius:10px}
+#hud .seg button[aria-pressed=true]{background:linear-gradient(180deg,#f3d48a,#c99a3c)!important;color:#1d2238!important}`;document.head.appendChild(st)}
 
 })();
 </script>
