@@ -1,7 +1,7 @@
 {
-  "build": 20261218118,
+  "build": 20261218119,
   "file": "everstead.html",
-  "notes": "Häuser öffnen sich nur noch einzeln: angetippt, mit Bewohner darin oder gezielt herangezoomt",
+  "notes": "Illustrationen für Gebäude, Räume, Berufe, Fahrzeuge und große Momente; ruhigeres Wasser; Menschen im realistischen Maßstab; kein Laufen auf der Stelle",
   "models": [
     {
       "file": "m_badehaus.json",
