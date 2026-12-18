@@ -1,7 +1,7 @@
 {
-  "build": 20261218117,
+  "build": 20261218118,
   "file": "everstead.html",
-  "notes": "Fotorealistischer Boden (Wiese, Wege) und natürliches, fließendes Wasser mit Wellen",
+  "notes": "Häuser öffnen sich nur noch einzeln: angetippt, mit Bewohner darin oder gezielt herangezoomt",
   "models": [
     {
       "file": "m_badehaus.json",
