@@ -1,7 +1,7 @@
 {
-  "build": 20261218116,
+  "build": 20261218117,
   "file": "everstead.html",
-  "notes": "Gebäudeansicht mit Illustrationen; Startmenü und obere Leiste im Everstead-Design",
+  "notes": "Fotorealistischer Boden (Wiese, Wege) und natürliches, fließendes Wasser mit Wellen",
   "models": [
     {
       "file": "m_badehaus.json",
